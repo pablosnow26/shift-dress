@@ -1,0 +1,15 @@
+# Godot 4 caches
+game/.godot/
+.godot/
+
+# Compiled exports / builds
+builds/
+*.exe
+*.pck
+*.console.exe
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

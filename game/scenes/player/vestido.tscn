@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/vestido.gd" id="1_3227e"]
+[ext_resource type="Texture2D" path="res://assets/textures/Vestido lavanda con lazo y volantes.png" id="2_ojbs6"]
+[ext_resource type="Texture2D" path="res://assets/textures/Vestido80.png" id="3_whu34"]
+[ext_resource type="Texture2D" path="res://assets/textures/Vestido60.png" id="4_ltilm"]
+[ext_resource type="Texture2D" path="res://assets/textures/Vestido40.png" id="5_whu34"]
+[ext_resource type="Texture2D" path="res://assets/textures/Vestido20.png" id="6_ltilm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7uhf5"]
+size = Vector2(32, 48)
+
+[node name="Vestido" type="CharacterBody2D" unique_id=1752752488]
+z_index = 1
+motion_mode = 1
+script = ExtResource("1_3227e")
+textura_100 = ExtResource("2_ojbs6")
+textura_80 = ExtResource("3_whu34")
+textura_60 = ExtResource("4_ltilm")
+textura_40 = ExtResource("5_whu34")
+textura_20 = ExtResource("6_ltilm")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=266677188]
+scale = Vector2(0.045, 0.045)
+texture = ExtResource("2_ojbs6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1460672425]
+shape = SubResource("RectangleShape2D_7uhf5")
+
+[node name="PuntoArriba" type="Marker2D" parent="." unique_id=407489238]
+position = Vector2(0, -24)
+
+[node name="PuntoAbajo" type="Marker2D" parent="." unique_id=650986980]
+position = Vector2(0, 24)
