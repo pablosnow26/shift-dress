@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal integridad_cambiada(nueva_integridad: int)
 signal vestido_destrozado()
+signal salio_del_probador()
 
 @export_group("Movimiento")
 @export var velocidad_avance: float = 200.0
@@ -15,25 +16,76 @@ signal vestido_destrozado()
 @export var textura_40: Texture2D
 @export var textura_20: Texture2D
 
+@export_group("Animación Procedural (B1)")
+@export var amplitud_respiracion: float = 0.045
+@export var velocidad_respiracion: float = 3.2
+@export var amplitud_vaiven_movimiento: float = 0.08
+@export var inclinacion_giro: float = 0.14
+@export var radio_tutorial_probador: float = 95.0
+
 @onready var punto_arriba: Marker2D = $PuntoArriba
 @onready var punto_abajo: Marker2D = $PuntoAbajo
-@onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
+@onready var indicador_arriba: Node2D = get_node_or_null("PuntoArriba/IndicadorPivoteArriba")
+@onready var indicador_abajo: Node2D = get_node_or_null("PuntoAbajo/IndicadorPivoteAbajo")
+
+@onready var visual_vestido: Node2D = get_node_or_null("VisualVestido")
+@onready var sprite: Sprite2D = get_node_or_null("VisualVestido/Sprite2D")
+@onready var halo: Sprite2D = get_node_or_null("VisualVestido/Halo")
+@onready var sombra: Sprite2D = get_node_or_null("VisualVestido/Sombra")
+
+@onready var particulas_movimiento: GPUParticles2D = get_node_or_null("ParticulasMovimiento")
+@onready var particulas_barro: GPUParticles2D = get_node_or_null("ParticulasBarro")
+@onready var particulas_limpieza: GPUParticles2D = get_node_or_null("ParticulasLimpieza")
 
 var pivote_actual: Marker2D = null
 var sentido_giro: float = 1.0
 var integridad: int = 100
 var puede_moverse: bool = true
 
+var _posicion_inicio: Vector2 = Vector2.ZERO
+var _posicion_inicio_registrada: bool = false
+var _en_probador: bool = true
+
+var _tiempo_anim: float = 0.0
+var _en_movimiento: bool = false
+var _rotando: bool = false
+var _direccion_visual: float = 0.0
+var _offset_sacudida: Vector2 = Vector2.ZERO
+var _escala_rebote: Vector2 = Vector2.ONE
+var _tween_flash: Tween = null
+var _tween_rebote: Tween = null
+
 
 func _ready() -> void:
 	add_to_group("vestido")
+	integridad = 100
+	puede_moverse = true
+	_en_probador = true
+	_reiniciar_estado_shader()
 	actualizar_textura()
 	integridad_cambiada.emit(integridad)
+	# Guardamos la posición real de spawn al final del frame (tras nivel_1.gd colocar al vestido en Probador/Spawn)
+	call_deferred("_registrar_posicion_inicio")
+
+
+func _registrar_posicion_inicio() -> void:
+	_posicion_inicio = global_position
+	_posicion_inicio_registrada = true
+	_actualizar_indicadores_pivote()
 
 
 func _physics_process(delta: float) -> void:
+	if _posicion_inicio_registrada and _en_probador:
+		if global_position.distance_to(_posicion_inicio) > radio_tutorial_probador:
+			_en_probador = false
+			salio_del_probador.emit()
+
 	if not puede_moverse:
 		velocity = Vector2.ZERO
+		_en_movimiento = false
+		_rotando = false
+		_actualizar_indicadores_pivote()
+		_actualizar_animacion_procedural(delta)
 		return
 
 	var arriba: bool = Input.is_action_pressed("ui_up")
@@ -52,14 +104,24 @@ func _physics_process(delta: float) -> void:
 	else:
 		pivote_actual = null
 
+	_actualizar_indicadores_pivote()
+
+	_en_movimiento = false
+	_rotando = false
+	_direccion_visual = direccion
+
 	if direccion != 0.0 and not ambos_pulsados:
+		_en_movimiento = true
 		if pivote_actual != null:
+			_rotando = true
 			rotar_sobre_pivote(pivote_actual, velocidad_rotacion * sentido_giro * direccion * delta)
 		else:
 			velocity = transform.x * velocidad_avance * direccion
 			move_and_slide()
 	else:
 		velocity = Vector2.ZERO
+
+	_actualizar_animacion_procedural(delta)
 
 
 ## Rota sobre el pivote activo comprobando colisiones para no atravesar paredes ni estanterías
@@ -82,6 +144,7 @@ func recibir_dano(cantidad: int) -> void:
 	integridad = max(0, integridad - cantidad)
 	actualizar_textura()
 	integridad_cambiada.emit(integridad)
+	_efecto_dano()
 
 	if integridad == 0:
 		puede_moverse = false
@@ -96,6 +159,13 @@ func limpiar(cantidad: int) -> void:
 	integridad = min(100, integridad + cantidad)
 	actualizar_textura()
 	integridad_cambiada.emit(integridad)
+	_efecto_limpieza()
+
+
+func obtener_textura_actual() -> Texture2D:
+	if sprite != null:
+		return sprite.texture
+	return textura_100
 
 
 func actualizar_textura() -> void:
@@ -112,3 +182,126 @@ func actualizar_textura() -> void:
 		sprite.texture = textura_40
 	else:
 		sprite.texture = textura_20
+
+	_actualizar_brillo_nuevo()
+
+
+## El brillo diagonal de "vestido nuevo" solo aparece cuando el vestido está al 100% limpio
+func _actualizar_brillo_nuevo() -> void:
+	if sprite == null or not (sprite.material is ShaderMaterial):
+		return
+	var mat: ShaderMaterial = sprite.material as ShaderMaterial
+	var esta_impecable: bool = integridad >= 100
+	mat.set_shader_parameter("intensidad_destello", 0.22 if esta_impecable else 0.0)
+	mat.set_shader_parameter("brillo_vestido", 1.14 if esta_impecable else 1.05)
+
+
+func _reiniciar_estado_shader() -> void:
+	if sprite == null or not (sprite.material is ShaderMaterial):
+		return
+	var mat: ShaderMaterial = sprite.material as ShaderMaterial
+	mat.set_shader_parameter("cantidad_flash", 0.0)
+	mat.set_shader_parameter("color_flash", Color(1.0, 1.0, 1.0, 1.0))
+	_actualizar_brillo_nuevo()
+
+
+func _actualizar_indicadores_pivote() -> void:
+	if indicador_arriba != null:
+		if indicador_arriba.has_method("establecer_modo_tutorial"):
+			indicador_arriba.establecer_modo_tutorial(_en_probador)
+		if indicador_arriba.has_method("establecer_activo"):
+			indicador_arriba.establecer_activo(pivote_actual == punto_arriba)
+	if indicador_abajo != null:
+		if indicador_abajo.has_method("establecer_modo_tutorial"):
+			indicador_abajo.establecer_modo_tutorial(_en_probador)
+		if indicador_abajo.has_method("establecer_activo"):
+			indicador_abajo.establecer_activo(pivote_actual == punto_abajo)
+
+
+func _actualizar_animacion_procedural(delta: float) -> void:
+	_tiempo_anim += delta
+
+	if particulas_movimiento != null:
+		particulas_movimiento.emitting = _en_movimiento
+
+	if visual_vestido == null:
+		return
+
+	var escala_objetivo: Vector2 = Vector2.ONE
+	var rot_visual_objetivo: float = 0.0
+	var desplazamiento_flote: Vector2 = Vector2.ZERO
+
+	if _rotando:
+		var onda_giro: float = sin(_tiempo_anim * 14.0) * 0.04
+		escala_objetivo = Vector2(1.06 + onda_giro, 0.96 - onda_giro * 0.5)
+		rot_visual_objetivo = -sentido_giro * _direccion_visual * inclinacion_giro
+	elif _en_movimiento:
+		var onda_mov: float = sin(_tiempo_anim * 12.0)
+		escala_objetivo = Vector2(1.0 + amplitud_vaiven_movimiento * onda_mov, 1.0 - amplitud_vaiven_movimiento * 0.6 * onda_mov)
+		rot_visual_objetivo = onda_mov * 0.07
+		desplazamiento_flote = Vector2(0.0, abs(onda_mov) * -2.5)
+	else:
+		var onda_idle: float = sin(_tiempo_anim * velocidad_respiracion)
+		escala_objetivo = Vector2(1.0 + amplitud_respiracion * onda_idle, 1.0 - amplitud_respiracion * 0.7 * onda_idle)
+		desplazamiento_flote = Vector2(0.0, onda_idle * -1.8)
+
+	visual_vestido.scale = visual_vestido.scale.lerp(escala_objetivo * _escala_rebote, minf(1.0, delta * 14.0))
+	visual_vestido.rotation = lerpf(visual_vestido.rotation, rot_visual_objetivo, minf(1.0, delta * 12.0))
+	visual_vestido.position = desplazamiento_flote + _offset_sacudida
+
+	if halo != null:
+		var pulso_halo: float = 0.94 + 0.1 * sin(_tiempo_anim * 2.8)
+		halo.scale = Vector2(1.02 * pulso_halo, 1.28 * pulso_halo)
+
+	if sombra != null:
+		sombra.position = Vector2(2.0, 11.0) - desplazamiento_flote * 0.6
+
+
+func _efecto_dano() -> void:
+	if particulas_barro != null:
+		particulas_barro.restart()
+
+	_disparar_flash(Color(0.55, 0.25, 0.12, 1.0), 0.75, 0.28)
+	_disparar_rebote(Vector2(1.18, 0.84), 0.22)
+
+	var tween_shake: Tween = create_tween()
+	tween_shake.tween_property(self, "_offset_sacudida", Vector2(5, -3), 0.04)
+	tween_shake.tween_property(self, "_offset_sacudida", Vector2(-5, 3), 0.04)
+	tween_shake.tween_property(self, "_offset_sacudida", Vector2(3, 2), 0.04)
+	tween_shake.tween_property(self, "_offset_sacudida", Vector2.ZERO, 0.05)
+
+
+func _efecto_limpieza() -> void:
+	if particulas_limpieza != null:
+		particulas_limpieza.restart()
+
+	_disparar_flash(Color(0.85, 0.98, 1.0, 1.0), 0.85, 0.35)
+	_disparar_rebote(Vector2(1.22, 1.22), 0.28)
+
+
+func _disparar_flash(color: Color, intensidad: float, duracion: float) -> void:
+	if sprite == null or not (sprite.material is ShaderMaterial):
+		return
+	var mat: ShaderMaterial = sprite.material as ShaderMaterial
+	mat.set_shader_parameter("color_flash", color)
+	mat.set_shader_parameter("cantidad_flash", intensidad)
+
+	if _tween_flash != null and _tween_flash.is_running():
+		_tween_flash.kill()
+	_tween_flash = create_tween()
+	_tween_flash.tween_method(
+		func(v: float) -> void: mat.set_shader_parameter("cantidad_flash", v),
+		intensidad,
+		0.0,
+		duracion
+	)
+
+
+func _disparar_rebote(escala_pico: Vector2, duracion: float) -> void:
+	if _tween_rebote != null and _tween_rebote.is_running():
+		_tween_rebote.kill()
+	_escala_rebote = escala_pico
+	_tween_rebote = create_tween()
+	_tween_rebote.set_trans(Tween.TRANS_BACK)
+	_tween_rebote.set_ease(Tween.EASE_OUT)
+	_tween_rebote.tween_property(self, "_escala_rebote", Vector2.ONE, duracion)

@@ -1,17 +1,128 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://uvkfwnsup5ys"]
 
-[ext_resource type="Script" path="res://scripts/player/vestido.gd" id="1_3227e"]
-[ext_resource type="Texture2D" path="res://assets/textures/Vestido lavanda con lazo y volantes.png" id="2_ojbs6"]
-[ext_resource type="Texture2D" path="res://assets/textures/Vestido80.png" id="3_whu34"]
-[ext_resource type="Texture2D" path="res://assets/textures/Vestido60.png" id="4_ltilm"]
-[ext_resource type="Texture2D" path="res://assets/textures/Vestido40.png" id="5_whu34"]
-[ext_resource type="Texture2D" path="res://assets/textures/Vestido20.png" id="6_ltilm"]
+[ext_resource type="Script" uid="uid://bgchfxmgq3d5o" path="res://scripts/player/vestido.gd" id="1_3227e"]
+[ext_resource type="Texture2D" uid="uid://dhrmwb366e6de" path="res://assets/textures/Vestido lavanda con lazo y volantes.png" id="2_ojbs6"]
+[ext_resource type="Texture2D" uid="uid://dkmu6so01bihh" path="res://assets/textures/Vestido80.png" id="3_whu34"]
+[ext_resource type="Texture2D" uid="uid://cqo433677i5gx" path="res://assets/textures/Vestido60.png" id="4_ltilm"]
+[ext_resource type="Texture2D" uid="uid://eb3or3t4lpbj" path="res://assets/textures/Vestido40.png" id="5_whu34"]
+[ext_resource type="Texture2D" uid="uid://dw1jti3arejlk" path="res://assets/textures/Vestido20.png" id="6_ltilm"]
+[ext_resource type="Shader" uid="uid://ckgrkqkra3xnj" path="res://assets/shaders/contorno_vestido.gdshader" id="7_shader"]
+[ext_resource type="Script" uid="uid://bkbuu0nuptppp" path="res://scripts/player/indicador_pivote.gd" id="8_pivote"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_7uhf5"]
-size = Vector2(32, 48)
+[sub_resource type="Gradient" id="Gradient_halo"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(1, 0.97, 0.85, 0.42, 0.92, 0.72, 1, 0.16, 0.92, 0.72, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo"]
+gradient = SubResource("Gradient_halo")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_sombra"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(0.12, 0.06, 0.14, 0.38, 0.12, 0.06, 0.14, 0.14, 0.12, 0.06, 0.14, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sombra"]
+gradient = SubResource("Gradient_sombra")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+resource_local_to_scene = true
+shader = ExtResource("7_shader")
+shader_parameter/color_outline = Color(1, 0.97, 0.85, 0.95)
+shader_parameter/grosor_outline = 20.00000095
+shader_parameter/velocidad_pulso = 3.0
+shader_parameter/intensidad_pulso = 0.18
+shader_parameter/brillo_vestido = 1.14
+shader_parameter/saturacion_vestido = 1.18
+shader_parameter/intensidad_destello = 0.22
+shader_parameter/velocidad_destello = 0.55
+shader_parameter/color_flash = Color(1, 1, 1, 1)
+shader_parameter/cantidad_flash = 0.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_vestido"]
+radius = 14.0
+height = 44.0
+
+[sub_resource type="Gradient" id="Gradient_punto_particula"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_punto_particula"]
+gradient = SubResource("Gradient_punto_particula")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_particula_mov"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.97, 0.86, 0.55, 0.9, 0.72, 0.98, 0.28, 0.9, 0.72, 0.98, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_mov"]
+gradient = SubResource("Gradient_particula_mov")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mov"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 12.0
+direction = Vector3(-1, 0, 0)
+spread = 120.0
+initial_velocity_min = 8.0
+initial_velocity_max = 22.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.18
+scale_max = 0.34
+color_ramp = SubResource("GradientTexture1D_mov")
+
+[sub_resource type="Gradient" id="Gradient_particula_barro"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0.45, 0.28, 0.15, 0.92, 0.35, 0.2, 0.1, 0.65, 0.35, 0.2, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_barro"]
+gradient = SubResource("Gradient_particula_barro")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_barro"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 10.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 35.0
+initial_velocity_max = 85.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.28
+scale_max = 0.55
+color_ramp = SubResource("GradientTexture1D_barro")
+
+[sub_resource type="Gradient" id="Gradient_particula_limpieza"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0.92, 0.72, 0.96, 1, 0.68, 0.72, 0.96, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_limpieza"]
+gradient = SubResource("Gradient_particula_limpieza")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_limpieza"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 14.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 25.0
+initial_velocity_max = 65.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.22
+scale_max = 0.45
+color_ramp = SubResource("GradientTexture1D_limpieza")
 
 [node name="Vestido" type="CharacterBody2D" unique_id=1752752488]
-z_index = 1
+z_index = 2
 motion_mode = 1
 script = ExtResource("1_3227e")
 textura_100 = ExtResource("2_ojbs6")
@@ -20,15 +131,63 @@ textura_60 = ExtResource("4_ltilm")
 textura_40 = ExtResource("5_whu34")
 textura_20 = ExtResource("6_ltilm")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=266677188]
-scale = Vector2(0.045, 0.045)
+[node name="VisualVestido" type="Node2D" parent="." unique_id=1026381101]
+
+[node name="Halo" type="Sprite2D" parent="VisualVestido" unique_id=1435349649]
+scale = Vector2(1, 1.25)
+texture = SubResource("GradientTexture2D_halo")
+
+[node name="Sombra" type="Sprite2D" parent="VisualVestido" unique_id=501902357]
+position = Vector2(2, 11)
+scale = Vector2(0.92, 1.12)
+texture = SubResource("GradientTexture2D_sombra")
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualVestido" unique_id=266677188]
+material = SubResource("ShaderMaterial_outline")
+scale = Vector2(0.062, 0.062)
 texture = ExtResource("2_ojbs6")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1460672425]
-shape = SubResource("RectangleShape2D_7uhf5")
+shape = SubResource("CapsuleShape2D_vestido")
 
 [node name="PuntoArriba" type="Marker2D" parent="." unique_id=407489238]
-position = Vector2(0, -24)
+position = Vector2(0, -30)
+
+[node name="IndicadorPivoteArriba" type="Node2D" parent="PuntoArriba" unique_id=1313288745]
+z_index = 3
+script = ExtResource("8_pivote")
 
 [node name="PuntoAbajo" type="Marker2D" parent="." unique_id=650986980]
-position = Vector2(0, 24)
+position = Vector2(0, 30)
+
+[node name="IndicadorPivoteAbajo" type="Node2D" parent="PuntoAbajo" unique_id=427832131]
+z_index = 3
+script = ExtResource("8_pivote")
+
+[node name="ParticulasMovimiento" type="GPUParticles2D" parent="." unique_id=1908444958]
+z_index = 1
+emitting = false
+amount = 7
+texture = SubResource("GradientTexture2D_punto_particula")
+lifetime = 0.36
+process_material = SubResource("ParticleProcessMaterial_mov")
+
+[node name="ParticulasBarro" type="GPUParticles2D" parent="." unique_id=1614310602]
+z_index = 3
+emitting = false
+amount = 14
+texture = SubResource("GradientTexture2D_punto_particula")
+lifetime = 0.42
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("ParticleProcessMaterial_barro")
+
+[node name="ParticulasLimpieza" type="GPUParticles2D" parent="." unique_id=5981007]
+z_index = 3
+emitting = false
+amount = 16
+texture = SubResource("GradientTexture2D_punto_particula")
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.75
+process_material = SubResource("ParticleProcessMaterial_limpieza")

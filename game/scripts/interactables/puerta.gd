@@ -1,26 +1,91 @@
 extends Node2D
 
-## Preparado para puertas entre habitaciones (transición de cámara) o salida de tienda
+## Puerta de salida boutique:
+## - Empieza bloqueada hasta que el jugador viste el maniquí.
+## - Al desbloquearse, brilla con halo verde-dorado, partículas y bocadillo [E] Salir.
+## - Al interactuar con [E], se abre, el vestido cruza el umbral y la cámara se desplaza suavemente.
 signal puerta_abierta(destino_camara: Vector2)
-signal nivel_completado()
+signal salida_completada()
 
 @export var accion_interactuar: StringName = &"interactuar"
-@export var es_fin_de_nivel: bool = false
+@export var empieza_bloqueada: bool = true
 @export var destino_camara: Marker2D = null
+@export var es_fin_de_nivel: bool = true
 
+@onready var hoja_puerta: Node2D = $HojaPuerta
+@onready var halo_puerta: Sprite2D = get_node_or_null("HaloPuerta")
+@onready var luz_exterior: Polygon2D = get_node_or_null("LuzExterior")
+@onready var luz_estado: Polygon2D = get_node_or_null("LuzEstado")
+@onready var particulas_salida: GPUParticles2D = get_node_or_null("ParticulasSalida")
 @onready var colision_puerta: CollisionShape2D = $CuerpoPuerta/CollisionShape2D
 @onready var zona_interaccion: Area2D = $ZonaInteraccion
-@onready var aviso_interactuar: Label = $AvisoInteractuar
-@onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
+@onready var burbuja: Node2D = get_node_or_null("BurbujaInteraccion")
 
-var vestido_cerca: Node2D = null
+var desbloqueada: bool = false
 var esta_abierta: bool = false
+var vestido_cerca: Node2D = null
+var _tiempo: float = 0.0
 
 
 func _ready() -> void:
-	aviso_interactuar.visible = false
-	zona_interaccion.body_entered.connect(_on_zona_body_entered)
-	zona_interaccion.body_exited.connect(_on_zona_body_exited)
+	if not zona_interaccion.body_entered.is_connected(_on_zona_body_entered):
+		zona_interaccion.body_entered.connect(_on_zona_body_entered)
+	if not zona_interaccion.body_exited.is_connected(_on_zona_body_exited):
+		zona_interaccion.body_exited.connect(_on_zona_body_exited)
+
+	desbloqueada = not empieza_bloqueada
+	_actualizar_estado_bloqueo(false)
+
+
+func desbloquear() -> void:
+	if desbloqueada:
+		return
+	desbloqueada = true
+	_actualizar_estado_bloqueo(true)
+
+
+func _actualizar_estado_bloqueo(con_animacion: bool) -> void:
+	if desbloqueada:
+		hoja_puerta.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		if halo_puerta != null:
+			halo_puerta.show()
+		if luz_exterior != null:
+			luz_exterior.show()
+			luz_exterior.color = Color(1.0, 0.95, 0.72, 0.16)
+		if luz_estado != null:
+			luz_estado.color = Color(0.28, 0.85, 0.48, 1.0)
+		if particulas_salida != null:
+			particulas_salida.emitting = true
+		if burbuja != null:
+			burbuja.mostrar_siempre_tutorial = true
+			burbuja.texto_lejos = "Salida"
+			burbuja.establecer_cerca(vestido_cerca != null, "Salir de la tienda")
+		if con_animacion:
+			var tw: Tween = create_tween()
+			tw.set_trans(Tween.TRANS_BACK)
+			tw.set_ease(Tween.EASE_OUT)
+			tw.tween_property(hoja_puerta, "scale", Vector2(1.16, 1.08), 0.18)
+			tw.tween_property(hoja_puerta, "scale", Vector2.ONE, 0.25)
+	else:
+		hoja_puerta.modulate = Color(0.72, 0.66, 0.68, 0.95)
+		if halo_puerta != null:
+			halo_puerta.hide()
+		if luz_exterior != null:
+			luz_exterior.hide()
+		if luz_estado != null:
+			luz_estado.color = Color(0.82, 0.28, 0.28, 1.0)
+		if particulas_salida != null:
+			particulas_salida.emitting = false
+		if burbuja != null:
+			burbuja.mostrar_siempre_tutorial = false
+			burbuja.establecer_cerca(false)
+
+
+func _process(delta: float) -> void:
+	if desbloqueada and not esta_abierta and halo_puerta != null:
+		_tiempo += delta
+		var pulso: float = 0.94 + 0.1 * sin(_tiempo * 3.4)
+		halo_puerta.scale = Vector2(0.85 * pulso, 1.35 * pulso)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -28,35 +93,77 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var pulsa_accion: bool = InputMap.has_action(accion_interactuar) and event.is_action_pressed(accion_interactuar)
-	if pulsa_accion:
-		abrir()
+	if not pulsa_accion:
+		return
+
+	if desbloqueada:
+		abrir_y_salir(vestido_cerca)
+	else:
+		var hud: Node = get_tree().current_scene.get_node_or_null("HUD")
+		if hud != null and hud.has_method("mostrar_aviso_flotante"):
+			hud.mostrar_aviso_flotante(
+				"Puerta cerrada",
+				"Primero coloca el vestido en el maniquí para abrir la salida de la tienda.",
+				Color(0.68, 0.48, 0.58, 1.0),
+				3.5
+			)
 
 
-func abrir() -> void:
+func abrir_y_salir(vestido: Node2D) -> void:
 	if esta_abierta:
 		return
 
 	esta_abierta = true
-	aviso_interactuar.visible = false
 	colision_puerta.set_deferred("disabled", true)
+	if burbuja != null:
+		burbuja.desactivar()
+	if particulas_salida != null:
+		particulas_salida.emitting = false
 
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("abrir"):
-		sprite.play("abrir")
+	# 1. Animación de apertura de la hoja de la puerta hacia el exterior + entrada de luz cálida
+	var tw_puerta: Tween = create_tween()
+	tw_puerta.set_parallel(true)
+	tw_puerta.set_trans(Tween.TRANS_BACK)
+	tw_puerta.set_ease(Tween.EASE_OUT)
+	tw_puerta.tween_property(hoja_puerta, "rotation", -1.25, 0.35)
+	if luz_exterior != null:
+		tw_puerta.tween_property(luz_exterior, "color", Color(1.0, 0.96, 0.78, 0.38), 0.35)
 
+	# 2. Desplazar la cámara hacia la siguiente zona/habitación
 	if destino_camara != null:
 		puerta_abierta.emit(destino_camara.global_position)
 
+	# 3. Hacer que el vestido cruce suavemente el umbral de la puerta
+	if vestido != null:
+		if "puede_moverse" in vestido:
+			vestido.puede_moverse = false
+		var tw_vestido: Tween = create_tween()
+		tw_vestido.set_parallel(true)
+		tw_vestido.set_trans(Tween.TRANS_CUBIC)
+		tw_vestido.set_ease(Tween.EASE_IN_OUT)
+		tw_vestido.tween_property(vestido, "global_position", global_position + Vector2(85, 0), 0.72)
+		tw_vestido.tween_property(vestido, "modulate:a", 0.0, 0.65)
+		await tw_vestido.finished
+	else:
+		await get_tree().create_timer(0.7).timeout
+
 	if es_fin_de_nivel:
-		nivel_completado.emit()
+		salida_completada.emit()
 
 
 func _on_zona_body_entered(body: Node2D) -> void:
-	if body.is_in_group("vestido") and not esta_abierta:
-		vestido_cerca = body
-		aviso_interactuar.visible = true
+	if esta_abierta or not body.is_in_group("vestido"):
+		return
+	vestido_cerca = body
+	if burbuja != null:
+		if desbloqueada:
+			burbuja.establecer_cerca(true, "Salir de la tienda")
+		else:
+			burbuja.establecer_cerca(true, "Bloqueada (viste el maniquí)")
 
 
 func _on_zona_body_exited(body: Node2D) -> void:
 	if body == vestido_cerca:
 		vestido_cerca = null
-		aviso_interactuar.visible = false
+		if burbuja != null and not esta_abierta:
+			burbuja.establecer_cerca(false)

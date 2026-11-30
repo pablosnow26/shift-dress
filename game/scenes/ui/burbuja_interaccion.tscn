@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/burbuja_interaccion.gd" id="1_burbuja"]
+
+[node name="BurbujaInteraccion" type="Node2D"]
+z_index = 10
+script = ExtResource("1_burbuja")
+
+[node name="Contenedor" type="PanelContainer" parent="."]
+offset_left = -40.0
+offset_top = -30.0
+offset_right = 40.0
+
+[node name="Margen" type="MarginContainer" parent="Contenedor"]
+layout_mode = 2
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="Fila" type="HBoxContainer" parent="Contenedor/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="FondoTecla" type="PanelContainer" parent="Contenedor/Margen/Fila"]
+layout_mode = 2
+
+[node name="MargenTecla" type="MarginContainer" parent="Contenedor/Margen/Fila/FondoTecla"]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 1
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 1
+
+[node name="EtiquetaTecla" type="Label" parent="Contenedor/Margen/Fila/FondoTecla/MargenTecla"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EtiquetaAccion" type="Label" parent="Contenedor/Margen/Fila"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Interactuar"
+vertical_alignment = 1

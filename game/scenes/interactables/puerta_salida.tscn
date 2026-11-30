@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/puerta.gd" id="1_puerta"]
+[ext_resource type="PackedScene" path="res://scenes/ui/burbuja_interaccion.tscn" id="2_burbuja"]
+
+[sub_resource type="Gradient" id="Gradient_halo_puerta"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.4, 0.88, 0.56, 0.42, 0.96, 0.88, 0.48, 0.16, 0.4, 0.88, 0.56, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo_puerta"]
+gradient = SubResource("Gradient_halo_puerta")
+width = 112
+height = 112
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_dot_puerta"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_dot_puerta"]
+gradient = SubResource("Gradient_dot_puerta")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_salida_ramp"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.98, 0.82, 0.95, 0.42, 0.88, 0.58, 0.7, 0.42, 0.88, 0.58, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_salida_ramp"]
+gradient = SubResource("Gradient_salida_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_salida"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(10, 42, 1)
+direction = Vector3(-1, 0, 0)
+spread = 35.0
+initial_velocity_min = 12.0
+initial_velocity_max = 28.0
+gravity = Vector3(0, -4, 0)
+scale_min = 0.2
+scale_max = 0.42
+color_ramp = SubResource("GradientTexture1D_salida_ramp")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cuerpo"]
+size = Vector2(26, 102)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
+size = Vector2(102, 122)
+
+[node name="PuertaSalida" type="Node2D"]
+z_index = 2
+script = ExtResource("1_puerta")
+
+[node name="Felpudo" type="Node2D" parent="."]
+z_index = -1
+
+[node name="SombraFelpudo" type="Polygon2D" parent="Felpudo"]
+color = Color(0.18, 0.09, 0.14, 0.22)
+polygon = PackedVector2Array(-48, -37, -14, -37, -14, 41, -48, 41)
+
+[node name="BaseFelpudo" type="Polygon2D" parent="Felpudo"]
+color = Color(0.54, 0.29, 0.41, 1)
+polygon = PackedVector2Array(-46, -39, -15, -39, -15, 39, -46, 39)
+
+[node name="RibeteDorado" type="Polygon2D" parent="Felpudo"]
+color = Color(0.89, 0.73, 0.42, 0.92)
+polygon = PackedVector2Array(-42, -35, -19, -35, -19, 35, -42, 35)
+
+[node name="CentroFelpudo" type="Polygon2D" parent="Felpudo"]
+color = Color(0.64, 0.37, 0.5, 1)
+polygon = PackedVector2Array(-39, -32, -22, -32, -22, 32, -39, 32)
+
+[node name="LuzExterior" type="Polygon2D" parent="."]
+visible = false
+z_index = -1
+color = Color(1, 0.95, 0.72, 0.22)
+polygon = PackedVector2Array(-8, -46, -78, -62, -78, 62, -8, 46)
+
+[node name="HaloPuerta" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(-14, 0)
+scale = Vector2(0.85, 1.35)
+texture = SubResource("GradientTexture2D_halo_puerta")
+
+[node name="BordeMarco" type="Polygon2D" parent="."]
+color = Color(0.24, 0.13, 0.11, 1)
+polygon = PackedVector2Array(-17, -56, 17, -56, 17, 56, -17, 56)
+
+[node name="MarcoPuerta" type="Polygon2D" parent="."]
+color = Color(0.55, 0.34, 0.23, 1)
+polygon = PackedVector2Array(-15, -54, 15, -54, 15, 54, -15, 54)
+
+[node name="MolduraCrema" type="Polygon2D" parent="."]
+color = Color(0.92, 0.81, 0.67, 1)
+polygon = PackedVector2Array(-12, -51, 12, -51, 12, 51, -12, 51)
+
+[node name="UmbralInterior" type="Polygon2D" parent="."]
+color = Color(0.2, 0.14, 0.17, 0.92)
+polygon = PackedVector2Array(-9, -47, 11, -47, 11, 47, -9, 47)
+
+[node name="BisagraArriba" type="Polygon2D" parent="."]
+color = Color(0.88, 0.7, 0.3, 1)
+polygon = PackedVector2Array(6, -42, 13, -42, 13, -34, 6, -34)
+
+[node name="BisagraAbajo" type="Polygon2D" parent="."]
+color = Color(0.88, 0.7, 0.3, 1)
+polygon = PackedVector2Array(6, 34, 13, 34, 13, 42, 6, 42)
+
+[node name="LuzEstado" type="Polygon2D" parent="."]
+position = Vector2(-13, -48)
+color = Color(0.82, 0.28, 0.28, 1)
+polygon = PackedVector2Array(-3, -3, 3, -3, 3, 3, -3, 3)
+
+[node name="HojaPuerta" type="Node2D" parent="."]
+position = Vector2(9, -47)
+
+[node name="BordeHoja" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.25, 0.14, 0.12, 1)
+polygon = PackedVector2Array(-19, -1, 3, -1, 3, 95, -19, 95)
+
+[node name="PanelMadera" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.74, 0.51, 0.35, 1)
+polygon = PackedVector2Array(-17, 1, 1, 1, 1, 93, -17, 93)
+
+[node name="MolduraHoja" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.85, 0.66, 0.48, 1)
+polygon = PackedVector2Array(-15, 4, -1, 4, -1, 90, -15, 90)
+
+[node name="CristalSuperior" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.84, 0.94, 0.98, 0.85)
+polygon = PackedVector2Array(-13, 8, -3, 8, -3, 32, -13, 32)
+
+[node name="Reflejo1" type="Polygon2D" parent="HojaPuerta"]
+color = Color(1, 0.99, 0.94, 0.65)
+polygon = PackedVector2Array(-12, 12, -5, 9, -4, 14, -12, 18)
+
+[node name="CristalMedio" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.84, 0.94, 0.98, 0.85)
+polygon = PackedVector2Array(-13, 36, -3, 36, -3, 58, -13, 58)
+
+[node name="Reflejo2" type="Polygon2D" parent="HojaPuerta"]
+color = Color(1, 0.99, 0.94, 0.6)
+polygon = PackedVector2Array(-12, 41, -5, 38, -4, 43, -12, 47)
+
+[node name="CristalInferior" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.84, 0.94, 0.98, 0.85)
+polygon = PackedVector2Array(-13, 62, -3, 62, -3, 86, -13, 86)
+
+[node name="PlacaPicaporte" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.65, 0.48, 0.2, 1)
+polygon = PackedVector2Array(-17, 42, -12, 42, -12, 54, -17, 54)
+
+[node name="Picaporte" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.98, 0.84, 0.36, 1)
+polygon = PackedVector2Array(-18, 45, -13, 45, -13, 51, -18, 51)
+
+[node name="ParticulasSalida" type="GPUParticles2D" parent="."]
+z_index = 3
+position = Vector2(-12, 0)
+emitting = false
+amount = 8
+texture = SubResource("GradientTexture2D_dot_puerta")
+lifetime = 1.1
+process_material = SubResource("ParticleProcessMaterial_salida")
+
+[node name="CuerpoPuerta" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CuerpoPuerta"]
+shape = SubResource("RectangleShape2D_cuerpo")
+
+[node name="ZonaInteraccion" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaInteraccion"]
+position = Vector2(-34, 0)
+shape = SubResource("RectangleShape2D_zona")
+
+[node name="BurbujaInteraccion" parent="." instance=ExtResource("2_burbuja")]
+position = Vector2(-50, -58)
+texto_cerca = "Salir de la tienda"
+texto_lejos = "Salida"
+color_acento = Color(0.24, 0.68, 0.4, 1)
+mostrar_siempre_tutorial = false

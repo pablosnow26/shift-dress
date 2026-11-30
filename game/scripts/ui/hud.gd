@@ -1,21 +1,188 @@
 extends CanvasLayer
 
+## Colores progresivos de la barra de integridad (verde -> amarillo -> naranja -> rojo)
+const COLOR_VERDE := Color(0.28, 0.72, 0.42, 1.0)
+const COLOR_AMARILLO := Color(0.92, 0.76, 0.18, 1.0)
+const COLOR_NARANJA := Color(0.92, 0.48, 0.16, 1.0)
+const COLOR_ROJO := Color(0.84, 0.22, 0.24, 1.0)
+
+const COLOR_TEXTO_NORMAL := Color(0.36, 0.18, 0.27, 1.0)
+const COLOR_BORDE_TARJETA := Color(0.68, 0.48, 0.58, 0.92)
+
 @onready var vestido: Node2D = $"../Vestido"
-@onready var barra_integridad: ProgressBar = $ProgressBar
+@onready var panel_integridad: PanelContainer = $PanelIntegridad
+@onready var titulo_integridad: Label = $PanelIntegridad/Margen/VBox/Cabecera/TituloIntegridad
+@onready var valor_integridad: Label = $PanelIntegridad/Margen/VBox/Cabecera/ValorIntegridad
+@onready var barra_integridad: ProgressBar = $PanelIntegridad/Margen/VBox/BarraIntegridad
+
+@onready var aviso_flotante: PanelContainer = get_node_or_null("AvisoFlotante")
+@onready var titulo_aviso: Label = get_node_or_null("AvisoFlotante/Margen/VBox/TituloAviso")
+@onready var texto_aviso: Label = get_node_or_null("AvisoFlotante/Margen/VBox/TextoAviso")
+
 @onready var panel_victoria: Panel = $Victoria
+@onready var titulo_victoria: Label = $Victoria/Titulo
 @onready var texto_puntuacion: Label = $Victoria/Puntuacion
+@onready var insignia_secreto: PanelContainer = get_node_or_null("Victoria/InsigniaSecreto")
+@onready var texto_secreto: Label = get_node_or_null("Victoria/InsigniaSecreto/Margen/TextoSecreto")
 @onready var boton_siguiente: Button = $Victoria/SiguienteNivel
+@onready var boton_reiniciar: Button = $Victoria/Reiniciar
+
+var _estilo_tarjeta: StyleBoxFlat = null
+var _estilo_fondo_barra: StyleBoxFlat = null
+var _estilo_relleno_barra: StyleBoxFlat = null
+var _estilo_aviso: StyleBoxFlat = null
+
+var _integridad_actual: int = 100
+var _integridad_final_registrada: int = -1
+var _color_actual: Color = COLOR_VERDE
+var _barra_mostrada: bool = false
+var _tutorial_charco_mostrado: bool = false
+var _secreto_espejo_encontrado: bool = false
+
+var _tween_barra: Tween = null
+var _tween_color: Tween = null
+var _tween_aviso: Tween = null
+var _tiempo_pulso: float = 0.0
+var _pos_base_panel: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel_victoria.hide()
 	boton_siguiente.disabled = true
+	_pos_base_panel = panel_integridad.position
+
+	# La barra de integridad empieza oculta para lucir el probador y aparece con animación al salir
+	panel_integridad.hide()
+	panel_integridad.modulate.a = 0.0
+
+	if aviso_flotante != null:
+		aviso_flotante.hide()
+		aviso_flotante.modulate.a = 0.0
+
+	_configurar_estilos_boutique()
 
 	if vestido != null:
-		barra_integridad.value = vestido.integridad
+		_integridad_actual = vestido.integridad
+		barra_integridad.value = float(_integridad_actual)
+		_aplicar_color_inmediato(_integridad_actual)
+		_actualizar_etiqueta_porcentaje(_integridad_actual)
 		if vestido.has_signal("integridad_cambiada"):
 			vestido.integridad_cambiada.connect(_on_integridad_cambiada)
+		if vestido.has_signal("salio_del_probador"):
+			vestido.salio_del_probador.connect(mostrar_barra_integridad)
+
+
+func _configurar_estilos_boutique() -> void:
+	var fuente_bold := SystemFont.new()
+	fuente_bold.font_names = PackedStringArray(["Trebuchet MS", "Segoe UI", "Verdana"])
+	fuente_bold.font_weight = 700
+
+	var fuente_regular := SystemFont.new()
+	fuente_regular.font_names = PackedStringArray(["Trebuchet MS", "Segoe UI", "Verdana"])
+	fuente_regular.font_weight = 500
+
+	# Barra de integridad compacta
+	titulo_integridad.add_theme_font_override("font", fuente_bold)
+	titulo_integridad.add_theme_font_size_override("font_size", 11)
+	titulo_integridad.add_theme_color_override("font_color", COLOR_TEXTO_NORMAL)
+
+	valor_integridad.add_theme_font_override("font", fuente_bold)
+	valor_integridad.add_theme_font_size_override("font_size", 12)
+
+	_estilo_tarjeta = StyleBoxFlat.new()
+	_estilo_tarjeta.bg_color = Color(1.0, 0.96, 0.91, 0.94)
+	_estilo_tarjeta.border_color = COLOR_BORDE_TARJETA
+	_estilo_tarjeta.set_border_width_all(2)
+	_estilo_tarjeta.set_corner_radius_all(11)
+	_estilo_tarjeta.shadow_color = Color(0.20, 0.10, 0.15, 0.24)
+	_estilo_tarjeta.shadow_size = 5
+	_estilo_tarjeta.shadow_offset = Vector2(0, 2)
+	panel_integridad.add_theme_stylebox_override("panel", _estilo_tarjeta)
+
+	_estilo_fondo_barra = StyleBoxFlat.new()
+	_estilo_fondo_barra.bg_color = Color(0.89, 0.82, 0.78, 1.0)
+	_estilo_fondo_barra.border_color = Color(0.76, 0.66, 0.63, 1.0)
+	_estilo_fondo_barra.set_border_width_all(1)
+	_estilo_fondo_barra.set_corner_radius_all(6)
+	barra_integridad.add_theme_stylebox_override("background", _estilo_fondo_barra)
+
+	_estilo_relleno_barra = StyleBoxFlat.new()
+	_estilo_relleno_barra.bg_color = COLOR_VERDE
+	_estilo_relleno_barra.border_color = COLOR_VERDE.lightened(0.28)
+	_estilo_relleno_barra.border_width_top = 2
+	_estilo_relleno_barra.set_corner_radius_all(6)
+	barra_integridad.add_theme_stylebox_override("fill", _estilo_relleno_barra)
+
+	# Banner flotante con letras ligeramente más grandes para mejor lectura (charcos, espejo, meta)
+	if aviso_flotante != null:
+		_estilo_aviso = StyleBoxFlat.new()
+		_estilo_aviso.bg_color = Color(1.0, 0.96, 0.91, 0.96)
+		_estilo_aviso.border_color = COLOR_BORDE_TARJETA
+		_estilo_aviso.set_border_width_all(2)
+		_estilo_aviso.set_corner_radius_all(14)
+		_estilo_aviso.shadow_color = Color(0.20, 0.10, 0.15, 0.30)
+		_estilo_aviso.shadow_size = 8
+		_estilo_aviso.shadow_offset = Vector2(0, 3)
+		aviso_flotante.add_theme_stylebox_override("panel", _estilo_aviso)
+
+	if titulo_aviso != null:
+		titulo_aviso.add_theme_font_override("font", fuente_bold)
+		titulo_aviso.add_theme_font_size_override("font_size", 17)
+		titulo_aviso.add_theme_color_override("font_color", COLOR_TEXTO_NORMAL)
+
+	if texto_aviso != null:
+		texto_aviso.add_theme_font_override("font", fuente_regular)
+		texto_aviso.add_theme_font_size_override("font_size", 15)
+		texto_aviso.add_theme_color_override("font_color", Color(0.42, 0.24, 0.32, 1.0))
+
+	# Tipografía boutique y estilo de insignia secreta en el panel Victoria
+	if titulo_victoria != null:
+		titulo_victoria.add_theme_font_override("font", fuente_bold)
+	if texto_puntuacion != null:
+		texto_puntuacion.add_theme_font_override("font", fuente_bold)
+	if boton_siguiente != null:
+		boton_siguiente.add_theme_font_override("font", fuente_bold)
+	if boton_reiniciar != null:
+		boton_reiniciar.add_theme_font_override("font", fuente_bold)
+	if insignia_secreto != null:
+		var estilo_insignia := StyleBoxFlat.new()
+		estilo_insignia.bg_color = Color(1.0, 0.95, 0.80, 0.95)
+		estilo_insignia.border_color = Color(0.84, 0.61, 0.18, 0.9)
+		estilo_insignia.set_border_width_all(2)
+		estilo_insignia.set_corner_radius_all(12)
+		insignia_secreto.add_theme_stylebox_override("panel", estilo_insignia)
+	if texto_secreto != null:
+		texto_secreto.add_theme_font_override("font", fuente_bold)
+
+
+## Animación de entrada suave al salir del probador (deslizamiento + fade + ligero rebote)
+func mostrar_barra_integridad() -> void:
+	if _barra_mostrada:
+		return
+	_barra_mostrada = true
+
+	panel_integridad.show()
+	panel_integridad.position = _pos_base_panel + Vector2(0, -18)
+	panel_integridad.scale = Vector2(0.86, 0.86)
+	panel_integridad.modulate.a = 0.0
+
+	var tw: Tween = create_tween()
+	tw.set_parallel(true)
+	tw.set_trans(Tween.TRANS_BACK)
+	tw.set_ease(Tween.EASE_OUT)
+	tw.tween_property(panel_integridad, "position", _pos_base_panel, 0.48)
+	tw.tween_property(panel_integridad, "scale", Vector2.ONE, 0.48)
+	tw.tween_property(panel_integridad, "modulate:a", 1.0, 0.32)
+
+
+func _process(delta: float) -> void:
+	if _barra_mostrada and _integridad_actual <= 20 and _integridad_actual > 0 and _estilo_tarjeta != null:
+		_tiempo_pulso += delta
+		var pulso: float = 0.5 + 0.5 * sin(_tiempo_pulso * 7.5)
+		_estilo_tarjeta.border_color = COLOR_BORDE_TARJETA.lerp(COLOR_ROJO, pulso)
+	elif _estilo_tarjeta != null:
+		_estilo_tarjeta.border_color = COLOR_BORDE_TARJETA
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -24,12 +191,124 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_reiniciar_pressed()
 
 
+## Aviso tutorial único al acercarse por primera vez a un charco
+func mostrar_tutorial_charco_una_vez() -> void:
+	if _tutorial_charco_mostrado:
+		return
+	_tutorial_charco_mostrado = true
+	mostrar_aviso_flotante(
+		"¡Cuidado con los charcos!",
+		"Manchar el vestido reduce su integridad y te dará menos puntos al final. ¡Si llega a 0% se arruinará!",
+		Color(0.72, 0.44, 0.22, 1.0),
+		6.0
+	)
+
+
+func registrar_secreto_espejo() -> void:
+	_secreto_espejo_encontrado = true
+
+
+## Aviso no pausante al vestir el maniquí: celebra el hito y dirige al jugador a la puerta de salida
+func anunciar_meta_completada(integridad: int) -> void:
+	_integridad_final_registrada = integridad
+	mostrar_aviso_flotante(
+		"¡Nivel 1 completado! — Integridad: %d%%" % integridad,
+		"¡La puerta de salida debajo del maniquí se ha desbloqueado! Acércate y pulsa [E] para salir.",
+		Color(0.24, 0.68, 0.40, 1.0),
+		7.0
+	)
+
+
+## Banner boutique reutilizable en la parte inferior (no pausa ni tapa al jugador)
+func mostrar_aviso_flotante(titulo: String, mensaje: String, color_borde: Color = COLOR_BORDE_TARJETA, duracion: float = 5.0) -> void:
+	if aviso_flotante == null or titulo_aviso == null or texto_aviso == null:
+		return
+
+	titulo_aviso.text = titulo
+	texto_aviso.text = mensaje
+	if _estilo_aviso != null:
+		_estilo_aviso.border_color = color_borde
+	titulo_aviso.add_theme_color_override("font_color", color_borde.darkened(0.25))
+
+	if _tween_aviso != null and _tween_aviso.is_running():
+		_tween_aviso.kill()
+
+	aviso_flotante.show()
+	aviso_flotante.modulate.a = 0.0
+	_tween_aviso = create_tween()
+	_tween_aviso.tween_property(aviso_flotante, "modulate:a", 1.0, 0.25)
+	_tween_aviso.tween_interval(duracion)
+	_tween_aviso.tween_property(aviso_flotante, "modulate:a", 0.0, 0.45)
+	_tween_aviso.tween_callback(aviso_flotante.hide)
+
+
 func _on_integridad_cambiada(nueva_integridad: int) -> void:
-	barra_integridad.value = nueva_integridad
+	if not _barra_mostrada and nueva_integridad < 100:
+		mostrar_barra_integridad()
+
+	var recibio_dano: bool = nueva_integridad < _integridad_actual
+	_integridad_actual = nueva_integridad
+	_actualizar_etiqueta_porcentaje(nueva_integridad)
+
+	if _tween_barra != null and _tween_barra.is_running():
+		_tween_barra.kill()
+	_tween_barra = create_tween()
+	_tween_barra.set_trans(Tween.TRANS_CUBIC)
+	_tween_barra.set_ease(Tween.EASE_OUT)
+	_tween_barra.tween_property(barra_integridad, "value", float(nueva_integridad), 0.28)
+
+	var color_objetivo: Color = _obtener_color_por_integridad(nueva_integridad)
+	if _tween_color != null and _tween_color.is_running():
+		_tween_color.kill()
+	_tween_color = create_tween()
+	_tween_color.tween_method(_aplicar_color_barra, _color_actual, color_objetivo, 0.28)
+
+	if recibio_dano and _barra_mostrada:
+		_sacudir_tarjeta()
 
 
-func mostrar_victoria(integridad: int) -> void:
-	texto_puntuacion.text = "Integridad final: " + str(integridad) + "%"
+func _obtener_color_por_integridad(valor: int) -> Color:
+	if valor >= 80:
+		return COLOR_VERDE
+	elif valor >= 50:
+		return COLOR_AMARILLO
+	elif valor >= 25:
+		return COLOR_NARANJA
+	else:
+		return COLOR_ROJO
+
+
+func _aplicar_color_inmediato(valor: int) -> void:
+	_aplicar_color_barra(_obtener_color_por_integridad(valor))
+
+
+func _aplicar_color_barra(c: Color) -> void:
+	_color_actual = c
+	if _estilo_relleno_barra != null:
+		_estilo_relleno_barra.bg_color = c
+		_estilo_relleno_barra.border_color = c.lightened(0.28)
+	valor_integridad.add_theme_color_override("font_color", c.darkened(0.22))
+
+
+func _actualizar_etiqueta_porcentaje(valor: int) -> void:
+	valor_integridad.text = "%d%%" % valor
+
+
+func _sacudir_tarjeta() -> void:
+	var tw: Tween = create_tween()
+	tw.tween_property(panel_integridad, "position", _pos_base_panel + Vector2(3, 0), 0.04)
+	tw.tween_property(panel_integridad, "position", _pos_base_panel + Vector2(-3, 0), 0.04)
+	tw.tween_property(panel_integridad, "position", _pos_base_panel + Vector2(2, 0), 0.04)
+	tw.tween_property(panel_integridad, "position", _pos_base_panel, 0.04)
+
+
+func mostrar_victoria(integridad: int = -1) -> void:
+	if aviso_flotante != null:
+		aviso_flotante.hide()
+	var valor_final: int = integridad if integridad >= 0 else (_integridad_final_registrada if _integridad_final_registrada >= 0 else _integridad_actual)
+	texto_puntuacion.text = "Integridad final: " + str(valor_final) + "%"
+	if insignia_secreto != null:
+		insignia_secreto.visible = _secreto_espejo_encontrado
 	panel_victoria.show()
 
 

@@ -32,10 +32,14 @@ Lo que **ya funciona y es jugable** en la versión inicial organizada:
 
 ## 3. Hoja de Ruta: Qué Corregir y Añadir a Continuación
 
-### Prioridad 1 — Pulido del Prototipo Base (Nivel 1)
+### Prioridad 1 — Refinamiento del Nivel 1 (Feedback de Playtest)
+- [ ] **Reducir charcos en el Nivel 1:** Bajar de 8 charcos a una cantidad más equilibrada para un nivel tutorial (p. ej., 3–4 charcos estratégicos).
+- [ ] **Visibilidad del vestido y del maniquí final:** Hacer que ambos destaquen claramente sobre el fondo de la tienda (contorno/halo sutil, sombra bajo el vestido, ligero pulso/brillo o marcador visual en el maniquí objetivo).
+- [ ] **Animaciones del vestido (`AnimatedSprite2D`):** Preparar un *spritesheet* para pasar de `Sprite2D` estático a `AnimatedSprite2D` (movimiento, giro en pivotes, daño/mancha y estados de integridad).
+- [ ] **Rediseño de la barra de integridad (HUD):** Estética más cuidada (marco/estilo boutique) y degradado de color según porcentaje restante: **verde → amarillo → naranja → rojo**.
+- [ ] **Señalización tutorial de interactuables (limpieza y maniquí):** Mostrar un **bocadillo (*bubble*) flotante con `[E]` parpadeando** encima de la estación de limpieza y del maniquí en el Nivel 1 para que el jugador identifique al instante con qué puede interactuar.
 - [ ] **Pantalla/feedback de derrota:** Cuando `integridad == 0`, mostrar brevemente un panel de *"Vestido arruinado"* antes de reiniciar (en lugar de recargar la escena en seco).
 - [ ] **Convertir obstáculos y muebles repetidos en subescenas (`.tscn`):** Extraer `charco.tscn`, `estacion_limpieza.tscn`, `maniqui.tscn` y `estanteria.tscn` para montar los niveles 2, 3 y 4 mucho más rápido.
-- [ ] **Ajustar dificultad/trazado del Nivel 1:** Probar si 8 charcos son demasiados para un tutorial y verificar el ancho de paso alrededor del probador y la mesa central.
 - [ ] **Optimizar tamaño de texturas PNG:** Varias imágenes de `assets/textures/` pesan 1.2–1.6 MB (el vestido está escalado a `0.045`). Redimensionarlas más adelante hará el repo y el `.exe` mucho más ligeros y nítidos.
 
 ### Prioridad 2 — Inteligencia Artificial (Requisito Obligatorio de la Jam)

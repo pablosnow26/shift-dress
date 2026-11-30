@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/charco.gd" id="1_charco"]
+[ext_resource type="Texture2D" path="res://assets/textures/charco.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_aviso"]
+radius = 115.0
+
+[node name="Charco" type="Area2D"]
+script = ExtResource("1_charco")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-41, -6, -35, -20, -3, -32, 21, -29, 47, -20, 47, -1, 33, 14, 29, 26, 18, 29, -31, 26, -48, 13)
+
+[node name="ZonaAvisoTutorial" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaAvisoTutorial"]
+shape = SubResource("CircleShape2D_aviso")
