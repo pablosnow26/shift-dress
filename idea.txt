@@ -1,0 +1,8 @@
+- Mover shift dress para que llegue a un objetivo, y añadirle mecánicas que vayan destrozando el vestido, dándote más o menos puntos dependiendo de en qué condiciones llegue el vestido.
+
+
+- Mecánica tipo I Am Bread pero con un vestido en 2D, que vas a mover asignando cada esquina del vestido a una Tecla del teclado, y girándolo sobre la esquina de la Tecla pulsada.
+
+- La ambientación sería una tienda de ropa.
+
+- El objetivo es mover el vestido del probador a un maniquí
