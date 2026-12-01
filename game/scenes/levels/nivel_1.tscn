@@ -707,6 +707,8 @@ position = Vector2(1248, 505)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=327007898]
 script = ExtResource("29_byh8v")
+numero_nivel = 1
+escena_siguiente_nivel = "res://scenes/levels/nivel_2.tscn"
 
 [node name="PanelIntegridad" type="PanelContainer" parent="HUD" unique_id=1926766313]
 offset_left = 16.0
@@ -872,4 +874,5 @@ text = "Volver a jugar"
 [connection signal="body_exited" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_exited"]
 [connection signal="body_entered" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_entered"]
 [connection signal="body_exited" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_exited"]
+[connection signal="pressed" from="HUD/Victoria/SiguienteNivel" to="HUD" method="_on_siguiente_nivel_pressed"]
 [connection signal="pressed" from="HUD/Victoria/Reiniciar" to="HUD" method="_on_reiniciar_pressed"]

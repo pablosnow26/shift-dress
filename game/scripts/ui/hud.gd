@@ -9,6 +9,9 @@ const COLOR_ROJO := Color(0.84, 0.22, 0.24, 1.0)
 const COLOR_TEXTO_NORMAL := Color(0.36, 0.18, 0.27, 1.0)
 const COLOR_BORDE_TARJETA := Color(0.68, 0.48, 0.58, 0.92)
 
+@export var numero_nivel: int = 1
+@export_file("*.tscn") var escena_siguiente_nivel: String = ""
+
 @onready var vestido: Node2D = $"../Vestido"
 @onready var panel_integridad: PanelContainer = $PanelIntegridad
 @onready var titulo_integridad: Label = $PanelIntegridad/Margen/VBox/Cabecera/TituloIntegridad
@@ -31,26 +34,40 @@ var _estilo_tarjeta: StyleBoxFlat = null
 var _estilo_fondo_barra: StyleBoxFlat = null
 var _estilo_relleno_barra: StyleBoxFlat = null
 var _estilo_aviso: StyleBoxFlat = null
+var _estilo_alerta: StyleBoxFlat = null
+
+var _panel_alerta: PanelContainer = null
+var _etiqueta_alerta: Label = null
+var _nivel_alerta_actual: int = -1
 
 var _integridad_actual: int = 100
 var _integridad_final_registrada: int = -1
 var _color_actual: Color = COLOR_VERDE
 var _barra_mostrada: bool = false
 var _tutorial_charco_mostrado: bool = false
+var _tutorial_enemigo_mostrado: bool = false
 var _secreto_espejo_encontrado: bool = false
 
 var _tween_barra: Tween = null
 var _tween_color: Tween = null
 var _tween_aviso: Tween = null
 var _tiempo_pulso: float = 0.0
+var _tiempo_pulso_alerta: float = 0.0
 var _pos_base_panel: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel_victoria.hide()
-	boton_siguiente.disabled = true
 	_pos_base_panel = panel_integridad.position
+
+	if boton_siguiente != null:
+		var tiene_siguiente: bool = escena_siguiente_nivel != ""
+		boton_siguiente.disabled = not tiene_siguiente
+		if not tiene_siguiente and numero_nivel >= 2:
+			boton_siguiente.text = "¡Demo completada!"
+		if not boton_siguiente.pressed.is_connected(_on_siguiente_nivel_pressed):
+			boton_siguiente.pressed.connect(_on_siguiente_nivel_pressed)
 
 	# La barra de integridad empieza oculta para lucir el probador y aparece con animación al salir
 	panel_integridad.hide()
@@ -143,6 +160,24 @@ func _configurar_estilos_boutique() -> void:
 		texto_puntuacion.add_theme_font_override("font", fuente_bold)
 	if boton_siguiente != null:
 		boton_siguiente.add_theme_font_override("font", fuente_bold)
+		boton_siguiente.add_theme_color_override("font_color", Color(1.0, 0.98, 0.95, 1.0))
+		boton_siguiente.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+		boton_siguiente.add_theme_color_override("font_disabled_color", Color(0.55, 0.44, 0.50, 0.85))
+
+		var estilo_sig_hover := StyleBoxFlat.new()
+		estilo_sig_hover.bg_color = Color(0.74, 0.46, 0.60, 1.0)
+		estilo_sig_hover.set_corner_radius_all(10)
+		boton_siguiente.add_theme_stylebox_override("hover", estilo_sig_hover)
+
+		var estilo_sig_pressed := StyleBoxFlat.new()
+		estilo_sig_pressed.bg_color = Color(0.56, 0.33, 0.45, 1.0)
+		estilo_sig_pressed.set_corner_radius_all(10)
+		boton_siguiente.add_theme_stylebox_override("pressed", estilo_sig_pressed)
+
+		var estilo_sig_disabled := StyleBoxFlat.new()
+		estilo_sig_disabled.bg_color = Color(0.88, 0.82, 0.84, 0.85)
+		estilo_sig_disabled.set_corner_radius_all(10)
+		boton_siguiente.add_theme_stylebox_override("disabled", estilo_sig_disabled)
 	if boton_reiniciar != null:
 		boton_reiniciar.add_theme_font_override("font", fuente_bold)
 	if insignia_secreto != null:
@@ -184,6 +219,11 @@ func _process(delta: float) -> void:
 	elif _estilo_tarjeta != null:
 		_estilo_tarjeta.border_color = COLOR_BORDE_TARJETA
 
+	if _panel_alerta != null and _panel_alerta.visible and _estilo_alerta != null and _nivel_alerta_actual >= 2:
+		_tiempo_pulso_alerta += delta
+		var pulso_alerta: float = 0.5 + 0.5 * sin(_tiempo_pulso_alerta * 9.0)
+		_estilo_alerta.border_color = COLOR_ROJO.lerp(Color(1.0, 0.72, 0.25, 1.0), pulso_alerta * 0.45)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	var pulsa_reiniciar: bool = InputMap.has_action(&"reiniciar") and event.is_action_pressed(&"reiniciar")
@@ -208,11 +248,112 @@ func registrar_secreto_espejo() -> void:
 	_secreto_espejo_encontrado = true
 
 
+## Aviso tutorial único en niveles con enemigo de tijeras
+func mostrar_tutorial_enemigo_una_vez() -> void:
+	if _tutorial_enemigo_mostrado:
+		return
+	_tutorial_enemigo_mostrado = true
+	mostrar_aviso_flotante(
+		"✂️ ¡Cuidado con la modista!",
+		"Patrulla la tienda buscando arreglos. Esquiva su cono de visión tras los muebles o te recortará el vestido.",
+		Color(0.78, 0.26, 0.34, 1.0),
+		6.0
+	)
+
+
+## Crea o actualiza la tarjeta superior derecha de estado del enemigo (solo en niveles con IA)
+func actualizar_alerta_enemigo(nivel_alerta: int, texto_personalizado: String = "") -> void:
+	if _panel_alerta == null:
+		_crear_panel_alerta()
+
+	if _nivel_alerta_actual == nivel_alerta and texto_personalizado == "":
+		return
+	_nivel_alerta_actual = nivel_alerta
+
+	if panel_victoria.visible:
+		_panel_alerta.hide()
+		return
+
+	_panel_alerta.show()
+	var texto: String = texto_personalizado
+	var color_borde: Color = COLOR_BORDE_TARJETA
+	var color_texto: Color = COLOR_TEXTO_NORMAL
+
+	match nivel_alerta:
+		0:
+			if texto == "":
+				texto = "✂️ Modista: Patrullando"
+			color_borde = Color(0.68, 0.48, 0.58, 0.92)
+			color_texto = COLOR_TEXTO_NORMAL
+		1:
+			if texto == "":
+				texto = "[?] Modista: Buscando..."
+			color_borde = COLOR_AMARILLO.darkened(0.1)
+			color_texto = Color(0.58, 0.38, 0.08, 1.0)
+		2:
+			if texto == "":
+				texto = "[!] ¡TE HA VISTO!"
+			color_borde = COLOR_ROJO
+			color_texto = COLOR_ROJO.darkened(0.12)
+		3:
+			if texto == "":
+				texto = "✂️ ¡CORTANDO VESTIDO!"
+			color_borde = Color(0.78, 0.16, 0.36, 1.0)
+			color_texto = Color(0.68, 0.12, 0.30, 1.0)
+
+	_etiqueta_alerta.text = texto
+	_etiqueta_alerta.add_theme_color_override("font_color", color_texto)
+	if _estilo_alerta != null:
+		_estilo_alerta.border_color = color_borde
+
+
+func _crear_panel_alerta() -> void:
+	_panel_alerta = PanelContainer.new()
+	_panel_alerta.name = "PanelAlertaNPC"
+	_panel_alerta.anchors_preset = Control.PRESET_TOP_RIGHT
+	_panel_alerta.anchor_left = 1.0
+	_panel_alerta.anchor_right = 1.0
+	_panel_alerta.offset_left = -238.0
+	_panel_alerta.offset_top = 12.0
+	_panel_alerta.offset_right = -16.0
+	_panel_alerta.offset_bottom = 48.0
+	_panel_alerta.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+
+	_estilo_alerta = StyleBoxFlat.new()
+	_estilo_alerta.bg_color = Color(1.0, 0.96, 0.91, 0.95)
+	_estilo_alerta.border_color = COLOR_BORDE_TARJETA
+	_estilo_alerta.set_border_width_all(2)
+	_estilo_alerta.set_corner_radius_all(11)
+	_estilo_alerta.shadow_color = Color(0.20, 0.10, 0.15, 0.24)
+	_estilo_alerta.shadow_size = 5
+	_estilo_alerta.shadow_offset = Vector2(0, 2)
+	_panel_alerta.add_theme_stylebox_override("panel", _estilo_alerta)
+
+	var margen := MarginContainer.new()
+	margen.add_theme_constant_override("margin_left", 12)
+	margen.add_theme_constant_override("margin_right", 12)
+	margen.add_theme_constant_override("margin_top", 6)
+	margen.add_theme_constant_override("margin_bottom", 6)
+	_panel_alerta.add_child(margen)
+
+	_etiqueta_alerta = Label.new()
+	var fuente_bold := SystemFont.new()
+	fuente_bold.font_names = PackedStringArray(["Trebuchet MS", "Segoe UI", "Verdana"])
+	fuente_bold.font_weight = 700
+	_etiqueta_alerta.add_theme_font_override("font", fuente_bold)
+	_etiqueta_alerta.add_theme_font_size_override("font_size", 13)
+	_etiqueta_alerta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_etiqueta_alerta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	margen.add_child(_etiqueta_alerta)
+
+	add_child(_panel_alerta)
+
+
 ## Aviso no pausante al vestir el maniquí: celebra el hito y dirige al jugador a la puerta de salida
 func anunciar_meta_completada(integridad: int) -> void:
 	_integridad_final_registrada = integridad
 	mostrar_aviso_flotante(
-		"¡Nivel 1 completado! — Integridad: %d%%" % integridad,
+		"¡Nivel %d completado! — Integridad: %d%%" % [numero_nivel, integridad],
 		"¡La puerta de salida debajo del maniquí se ha desbloqueado! Acércate y pulsa [E] para salir.",
 		Color(0.24, 0.68, 0.40, 1.0),
 		7.0
@@ -305,11 +446,22 @@ func _sacudir_tarjeta() -> void:
 func mostrar_victoria(integridad: int = -1) -> void:
 	if aviso_flotante != null:
 		aviso_flotante.hide()
+	if _panel_alerta != null:
+		_panel_alerta.hide()
+	if titulo_victoria != null:
+		titulo_victoria.text = "¡Nivel %d completado!" % numero_nivel
 	var valor_final: int = integridad if integridad >= 0 else (_integridad_final_registrada if _integridad_final_registrada >= 0 else _integridad_actual)
 	texto_puntuacion.text = "Integridad final: " + str(valor_final) + "%"
 	if insignia_secreto != null:
 		insignia_secreto.visible = _secreto_espejo_encontrado
 	panel_victoria.show()
+
+
+func _on_siguiente_nivel_pressed() -> void:
+	if escena_siguiente_nivel == "" or not ResourceLoader.exists(escena_siguiente_nivel):
+		return
+	get_tree().paused = false
+	get_tree().change_scene_to_file(escena_siguiente_nivel)
 
 
 func _on_reiniciar_pressed() -> void:

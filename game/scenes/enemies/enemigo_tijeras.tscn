@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemigo_tijeras.gd" id="1_enemigo"]
+[ext_resource type="Texture2D" uid="uid://u6xjsumu8g3k" path="res://assets/textures/modista_tijeras.png" id="2_modista"]
+[ext_resource type="Shader" uid="uid://ckgrkqkra3xnj" path="res://assets/shaders/contorno_vestido.gdshader" id="3_shader"]
+[ext_resource type="Script" path="res://scripts/enemies/tijeras_visual.gd" id="4_tijeras"]
+
+[sub_resource type="Gradient" id="Gradient_halo_enemigo"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.95, 0.35, 0.45, 0.42, 0.95, 0.35, 0.45, 0.14, 0.95, 0.35, 0.45, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo_enemigo"]
+gradient = SubResource("Gradient_halo_enemigo")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_sombra_enemigo"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(0.12, 0.05, 0.12, 0.42, 0.12, 0.05, 0.12, 0.16, 0.12, 0.05, 0.12, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sombra_enemigo"]
+gradient = SubResource("Gradient_sombra_enemigo")
+width = 64
+height = 36
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_enemigo"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
+shader_parameter/color_outline = Color(0.98, 0.42, 0.5, 0.9)
+shader_parameter/grosor_outline = 4.5
+shader_parameter/velocidad_pulso = 3.2
+shader_parameter/intensidad_pulso = 0.2
+shader_parameter/brillo_vestido = 1.06
+shader_parameter/saturacion_vestido = 1.1
+shader_parameter/intensidad_destello = 0.0
+shader_parameter/velocidad_destello = 0.5
+shader_parameter/color_flash = Color(1, 1, 1, 1)
+shader_parameter/cantidad_flash = 0.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pies"]
+radius = 16.0
+
+[sub_resource type="Gradient" id="Gradient_punto_hilo"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_hilo"]
+gradient = SubResource("Gradient_punto_hilo")
+width = 14
+height = 6
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_hilos_ramp"]
+offsets = PackedFloat32Array(0, 0.45, 0.8, 1)
+colors = PackedColorArray(0.95, 0.76, 0.98, 0.98, 0.82, 0.48, 0.78, 0.9, 1, 0.86, 0.42, 0.7, 0.82, 0.48, 0.78, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_hilos"]
+gradient = SubResource("Gradient_hilos_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_hilos"]
+particle_flag_disable_z = true
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 12.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 55.0
+initial_velocity_max = 135.0
+gravity = Vector3(0, 85, 0)
+scale_min = 0.45
+scale_max = 0.95
+color_ramp = SubResource("GradientTexture1D_hilos")
+
+[node name="EnemigoTijeras" type="CharacterBody2D"]
+z_index = 2
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_enemigo")
+
+[node name="ConoVision" type="Polygon2D" parent="."]
+z_index = -1
+color = Color(1, 0.87, 0.38, 0.18)
+
+[node name="BordeCono" type="Line2D" parent="."]
+z_index = -1
+width = 1.6
+default_color = Color(0.95, 0.76, 0.25, 0.36)
+
+[node name="VisualEnemigo" type="Node2D" parent="."]
+
+[node name="HaloAlerta" type="Sprite2D" parent="VisualEnemigo"]
+position = Vector2(0, 6)
+scale = Vector2(0.95, 1.05)
+texture = SubResource("GradientTexture2D_halo_enemigo")
+
+[node name="Sombra" type="Sprite2D" parent="VisualEnemigo"]
+position = Vector2(0, 22)
+texture = SubResource("GradientTexture2D_sombra_enemigo")
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualEnemigo"]
+material = SubResource("ShaderMaterial_enemigo")
+position = Vector2(0, -6)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("2_modista")
+
+[node name="TijerasMano" type="Node2D" parent="VisualEnemigo"]
+z_index = 1
+position = Vector2(18, 4)
+scale = Vector2(0.36, 0.36)
+script = ExtResource("4_tijeras")
+apertura_grados = 14.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 10)
+shape = SubResource("CircleShape2D_pies")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 14.0
+target_desired_distance = 12.0
+radius = 18.0
+
+[node name="CartelAlerta" type="Node2D" parent="."]
+visible = false
+z_index = 8
+position = Vector2(0, -56)
+
+[node name="Fondo" type="PanelContainer" parent="CartelAlerta"]
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 15.0
+offset_bottom = 15.0
+
+[node name="Etiqueta" type="Label" parent="CartelAlerta/Fondo"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ParticulasHilos" type="GPUParticles2D" parent="."]
+top_level = true
+z_index = 18
+emitting = false
+amount = 20
+texture = SubResource("GradientTexture2D_hilo")
+lifetime = 0.52
+one_shot = true
+explosiveness = 0.88
+process_material = SubResource("ParticleProcessMaterial_hilos")
