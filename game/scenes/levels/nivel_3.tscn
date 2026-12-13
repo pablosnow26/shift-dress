@@ -1,0 +1,608 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/nivel_3.gd" id="1_nivel3"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/suelo_caverna_atlas_32.png" id="2_suelo_cav"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/pared_caverna_32.png" id="3_pared_cav"]
+[ext_resource type="PackedScene" path="res://scenes/player/vestido.tscn" id="4_vestido"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/puerta_entrada.tscn" id="5_puerta_entrada"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/puerta_caverna_salida.tscn" id="6_puerta_salida"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pinchos_caverna.tscn" id="7_pincho"]
+[ext_resource type="Script" path="res://scripts/camera/camara_habitaciones.gd" id="8_camara"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/barreno_caverna.png" id="9_limpieza_tex"]
+[ext_resource type="Script" path="res://scripts/interactables/estacion_limpieza.gd" id="10_limpieza_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/comun/maniqui.png" id="11_maniqui_tex"]
+[ext_resource type="Script" path="res://scripts/interactables/maniqui.gd" id="12_maniqui_gd"]
+[ext_resource type="Texture2D" path="res://assets/textures/jugador/Vestido lavanda con lazo y volantes.png" id="13_vestido_tex"]
+[ext_resource type="Shader" path="res://assets/shaders/contorno_vestido.gdshader" id="14_shader"]
+[ext_resource type="PackedScene" path="res://scenes/ui/burbuja_interaccion.tscn" id="15_burbuja"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="16_hud"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemigo_taser.tscn" id="17_segurata"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/alfombra_caverna.png" id="18_alfombra"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/geoda_amatista.png" id="19_geoda"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/pilar_cristal.png" id="20_pilar"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/barriles_tinte.png" id="21_barriles"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/farol_mina.png" id="22_farol"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/arco_caverna.png" id="23_arco"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cav"]
+texture = ExtResource("2_suelo_cav")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_cav"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_cav")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pared_cav"]
+texture = ExtResource("3_pared_cav")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+0:1/0 = 0
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+1:1/0 = 0
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:1/0 = 0
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+0:2/0 = 0
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+1:2/0 = 0
+1:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:2/0 = 0
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+3:2/0 = 0
+3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+0:3/0 = 0
+0:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+1:3/0 = 0
+1:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+2:3/0 = 0
+2:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+3:3/0 = 0
+3:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+
+[sub_resource type="TileSet" id="TileSet_pared_cav"]
+tile_size = Vector2i(32, 32)
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_pared_cav")
+
+[sub_resource type="CircleShape2D" id="Circle_geoda"]
+radius = 40.0
+
+[sub_resource type="RectangleShape2D" id="Rect_pilar"]
+size = Vector2(36, 72)
+
+[sub_resource type="RectangleShape2D" id="Rect_barriles"]
+size = Vector2(88, 60)
+
+[sub_resource type="CircleShape2D" id="Circle_farol"]
+radius = 18.0
+
+[sub_resource type="Gradient" id="Grad_halo_limp"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.55, 0.94, 1, 0.44, 0.45, 0.85, 0.98, 0.16, 0.45, 0.85, 0.98, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_halo_limp"]
+gradient = SubResource("Grad_halo_limp")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_limp"]
+resource_local_to_scene = true
+shader = ExtResource("14_shader")
+shader_parameter/color_outline = Color(0.62, 0.96, 1, 0.95)
+shader_parameter/grosor_outline = 2.4
+shader_parameter/velocidad_pulso = 2.6
+shader_parameter/intensidad_pulso = 0.22
+shader_parameter/brillo_vestido = 1.08
+shader_parameter/saturacion_vestido = 1.12
+shader_parameter/intensidad_destello = 0.0
+shader_parameter/velocidad_destello = 0.55
+shader_parameter/color_flash = Color(1, 1, 1, 1)
+shader_parameter/cantidad_flash = 0.0
+
+[sub_resource type="RectangleShape2D" id="Rect_col_limp"]
+size = Vector2(54, 48)
+
+[sub_resource type="CircleShape2D" id="Circle_area_limp"]
+radius = 60.0
+
+[sub_resource type="Gradient" id="Grad_halo_maniqui"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(1, 0.88, 0.42, 0.58, 1, 0.78, 0.32, 0.2, 1, 0.78, 0.32, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_halo_maniqui"]
+gradient = SubResource("Grad_halo_maniqui")
+width = 112
+height = 112
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_maniqui"]
+resource_local_to_scene = true
+shader = ExtResource("14_shader")
+shader_parameter/color_outline = Color(1, 0.9, 0.48, 0.98)
+shader_parameter/grosor_outline = 3.0
+shader_parameter/velocidad_pulso = 3.2
+shader_parameter/intensidad_pulso = 0.28
+shader_parameter/brillo_vestido = 1.12
+shader_parameter/saturacion_vestido = 1.14
+shader_parameter/intensidad_destello = 0.16
+shader_parameter/velocidad_destello = 0.5
+shader_parameter/color_flash = Color(1, 1, 1, 1)
+shader_parameter/cantidad_flash = 0.0
+
+[sub_resource type="RectangleShape2D" id="Rect_col_maniqui"]
+size = Vector2(26, 46)
+
+[sub_resource type="CircleShape2D" id="Circle_area_maniqui"]
+radius = 56.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_vic_panel"]
+bg_color = Color(0.996, 0.956, 0.918, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.56, 0.34, 0.68, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.14, 0.06, 0.2, 0.36)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_btn_sig"]
+bg_color = Color(0.54, 0.34, 0.68, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_btn_re"]
+bg_color = Color(0.84, 0.72, 0.88, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Nivel 3" type="Node2D"]
+script = ExtResource("1_nivel3")
+
+[node name="AmbienteCaverna" type="CanvasModulate" parent="."]
+color = Color(0.88, 0.82, 0.94, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+zoom = Vector2(0.95, 0.95)
+script = ExtResource("8_camara")
+
+[node name="Suelo" type="TileMapLayer" parent="."]
+tile_set = SubResource("TileSet_cav")
+
+[node name="Paredes" type="TileMapLayer" parent="."]
+tile_set = SubResource("TileSet_pared_cav")
+
+[node name="AlfombraPatrullaCaverna" type="Node2D" parent="."]
+
+[node name="AlfombraCentral" type="Sprite2D" parent="AlfombraPatrullaCaverna"]
+modulate = Color(1, 1, 1, 0.9)
+position = Vector2(650, 362)
+scale = Vector2(0.88, 0.88)
+texture = ExtResource("18_alfombra")
+
+[node name="ArcoEntradaAscensor" type="Sprite2D" parent="."]
+z_index = 1
+position = Vector2(52, 505)
+rotation = 1.5707964
+scale = Vector2(0.56, 0.44)
+texture = ExtResource("23_arco")
+
+[node name="MobiliarioCaverna" type="StaticBody2D" parent="."]
+
+[node name="SpriteGeodaOeste" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(320, 220)
+scale = Vector2(0.56, 0.56)
+texture = ExtResource("19_geoda")
+
+[node name="ColGeodaOeste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(320, 226)
+shape = SubResource("Circle_geoda")
+
+[node name="SpriteGeodaEste" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(965, 220)
+scale = Vector2(0.56, 0.56)
+texture = ExtResource("19_geoda")
+
+[node name="ColGeodaEste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(965, 226)
+shape = SubResource("Circle_geoda")
+
+[node name="SpritePilarSurOeste" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(345, 515)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("20_pilar")
+
+[node name="ColPilarSurOeste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(345, 522)
+shape = SubResource("Rect_pilar")
+
+[node name="SpritePilarSurEste" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(945, 505)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("20_pilar")
+
+[node name="ColPilarSurEste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(945, 512)
+shape = SubResource("Rect_pilar")
+
+[node name="SpriteBarrilesOeste" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(118, 624)
+scale = Vector2(0.54, 0.54)
+texture = ExtResource("21_barriles")
+
+[node name="ColBarrilesOeste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(118, 628)
+shape = SubResource("Rect_barriles")
+
+[node name="SpriteBarrilesNorte" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(412, 82)
+scale = Vector2(0.54, 0.54)
+texture = ExtResource("21_barriles")
+
+[node name="ColBarrilesNorte" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(412, 86)
+shape = SubResource("Rect_barriles")
+
+[node name="SpriteBarrilesNorteEste" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(890, 82)
+scale = Vector2(0.54, 0.54)
+texture = ExtResource("21_barriles")
+
+[node name="ColBarrilesNorteEste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(890, 86)
+shape = SubResource("Rect_barriles")
+
+[node name="SpriteFarol1" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(178, 396)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("22_farol")
+
+[node name="ColFarol1" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(178, 412)
+shape = SubResource("Circle_farol")
+
+[node name="SpriteFarol2" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(640, 76)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("22_farol")
+
+[node name="ColFarol2" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(640, 92)
+shape = SubResource("Circle_farol")
+
+[node name="SpriteFarol3" type="Sprite2D" parent="MobiliarioCaverna"]
+position = Vector2(640, 626)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("22_farol")
+
+[node name="ColFarol3" type="CollisionShape2D" parent="MobiliarioCaverna"]
+position = Vector2(640, 642)
+shape = SubResource("Circle_farol")
+
+[node name="Pinchos" type="Node2D" parent="."]
+
+[node name="Pincho1" parent="Pinchos" instance=ExtResource("7_pincho")]
+position = Vector2(245, 255)
+variante = 2
+
+[node name="Pincho2" parent="Pinchos" instance=ExtResource("7_pincho")]
+position = Vector2(290, 535)
+variante = 4
+
+[node name="Pincho3" parent="Pinchos" instance=ExtResource("7_pincho")]
+position = Vector2(785, 145)
+variante = 5
+
+[node name="Pincho4" parent="Pinchos" instance=ExtResource("7_pincho")]
+position = Vector2(1035, 465)
+variante = 1
+
+[node name="Pincho5" parent="Pinchos" instance=ExtResource("7_pincho")]
+position = Vector2(510, 255)
+variante = 6
+
+[node name="Pincho6" parent="Pinchos" instance=ExtResource("7_pincho")]
+position = Vector2(960, 395)
+variante = 3
+
+[node name="PuertaEntrada" parent="." instance=ExtResource("5_puerta_entrada")]
+position = Vector2(32, 505)
+
+[node name="SpawnEntrada" type="Marker2D" parent="."]
+position = Vector2(126, 505)
+
+[node name="RutaPatrulla" type="Node2D" parent="."]
+
+[node name="P1" type="Marker2D" parent="RutaPatrulla"]
+position = Vector2(505, 195)
+
+[node name="P2" type="Marker2D" parent="RutaPatrulla"]
+position = Vector2(795, 195)
+
+[node name="P3" type="Marker2D" parent="RutaPatrulla"]
+position = Vector2(795, 530)
+
+[node name="P4" type="Marker2D" parent="RutaPatrulla"]
+position = Vector2(505, 530)
+
+[node name="EnemigoTaser" parent="." instance=ExtResource("17_segurata")]
+position = Vector2(505, 195)
+
+[node name="Limpieza" type="StaticBody2D" parent="."]
+position = Vector2(215, 108)
+
+[node name="HaloLimpieza" type="Sprite2D" parent="Limpieza"]
+texture = SubResource("GradTex_halo_limp")
+
+[node name="Sprite2D" type="Sprite2D" parent="Limpieza"]
+material = SubResource("ShaderMat_limp")
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("9_limpieza_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Limpieza"]
+shape = SubResource("Rect_col_limp")
+
+[node name="Area2D" type="Area2D" parent="Limpieza"]
+script = ExtResource("10_limpieza_gd")
+recuperacion = 25
+texto_interaccion = "Lavar en barreño"
+sonido_limpieza = "manantial"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Limpieza/Area2D"]
+shape = SubResource("Circle_area_limp")
+
+[node name="BurbujaInteraccion" parent="Limpieza/Area2D" instance=ExtResource("15_burbuja")]
+position = Vector2(0, -48)
+texto_accion = "Lavar en barreño"
+color_acento = Color(0.24, 0.78, 0.88, 1)
+
+[node name="Maniqui" type="StaticBody2D" parent="."]
+position = Vector2(1176, 126)
+
+[node name="HaloManiqui" type="Sprite2D" parent="Maniqui"]
+scale = Vector2(0.95, 1.35)
+texture = SubResource("GradTex_halo_maniqui")
+
+[node name="Sprite2D" type="Sprite2D" parent="Maniqui"]
+material = SubResource("ShaderMat_maniqui")
+scale = Vector2(0.64, 0.64)
+texture = ExtResource("11_maniqui_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Maniqui"]
+shape = SubResource("Rect_col_maniqui")
+
+[node name="Area2D" type="Area2D" parent="Maniqui"]
+script = ExtResource("12_maniqui_gd")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Maniqui/Area2D"]
+shape = SubResource("Circle_area_maniqui")
+
+[node name="BurbujaInteraccion" parent="Maniqui/Area2D" instance=ExtResource("15_burbuja")]
+position = Vector2(0, -56)
+texto_accion = "Vestir maniquí"
+color_acento = Color(0.84, 0.62, 0.16, 1)
+
+[node name="VestidoPuesto" type="Sprite2D" parent="Maniqui"]
+visible = false
+scale = Vector2(0.044, 0.044)
+texture = ExtResource("13_vestido_tex")
+
+[node name="Vestido" parent="." instance=ExtResource("4_vestido")]
+position = Vector2(126, 505)
+activar_probador_inicial = false
+
+[node name="DestinoSalidaCamara" type="Marker2D" parent="."]
+position = Vector2(1420, 360)
+
+[node name="PuertaSalida" parent="." instance=ExtResource("6_puerta_salida")]
+position = Vector2(1248, 505)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("16_hud")
+numero_nivel = 3
+escena_siguiente_nivel = ""
+
+[node name="PanelIntegridad" type="PanelContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 212.0
+offset_bottom = 62.0
+
+[node name="Margen" type="MarginContainer" parent="HUD/PanelIntegridad"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="HUD/PanelIntegridad/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Cabecera" type="HBoxContainer" parent="HUD/PanelIntegridad/Margen/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="IconoVestido" type="TextureRect" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera"]
+custom_minimum_size = Vector2(14, 18)
+layout_mode = 2
+texture = ExtResource("13_vestido_tex")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TituloIntegridad" type="Label" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "INTEGRIDAD"
+vertical_alignment = 1
+
+[node name="ValorIntegridad" type="Label" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera"]
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BarraIntegridad" type="ProgressBar" parent="HUD/PanelIntegridad/Margen/VBox"]
+custom_minimum_size = Vector2(172, 12)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="AvisoFlotante" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -345.0
+offset_top = -104.0
+offset_right = 345.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Margen" type="MarginContainer" parent="HUD/AvisoFlotante"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HUD/AvisoFlotante/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="TituloAviso" type="Label" parent="HUD/AvisoFlotante/Margen/VBox"]
+layout_mode = 2
+text = "¡Cuidado con los pinchos!"
+horizontal_alignment = 1
+
+[node name="TextoAviso" type="Label" parent="HUD/AvisoFlotante/Margen/VBox"]
+layout_mode = 2
+text = "Las rocas afiladas rasgan el vestido."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Victoria" type="Panel" parent="HUD"]
+process_mode = 3
+offset_left = 420.0
+offset_top = 187.0
+offset_right = 860.0
+offset_bottom = 533.0
+theme_override_styles/panel = SubResource("StyleBox_vic_panel")
+
+[node name="Titulo" type="Label" parent="HUD/Victoria"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 416.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.36, 0.18, 0.44, 1)
+theme_override_font_sizes/font_size = 30
+text = "¡Nivel 3 completado!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Puntuacion" type="Label" parent="HUD/Victoria"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 78.0
+offset_right = 416.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.36, 0.18, 0.44, 1)
+theme_override_font_sizes/font_size = 22
+text = "Integridad final: 100%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InsigniaSecreto" type="PanelContainer" parent="HUD/Victoria"]
+visible = false
+layout_mode = 0
+offset_left = 44.0
+offset_top = 122.0
+offset_right = 396.0
+offset_bottom = 160.0
+
+[node name="Margen" type="MarginContainer" parent="HUD/Victoria/InsigniaSecreto"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 5
+
+[node name="TextoSecreto" type="Label" parent="HUD/Victoria/InsigniaSecreto/Margen"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.37, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "✨ Secreto descubierto"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="SiguienteNivel" type="Button" parent="HUD/Victoria"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 186.0
+offset_right = 360.0
+offset_bottom = 234.0
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBox_btn_sig")
+text = "Próximamente..."
+
+[node name="Reiniciar" type="Button" parent="HUD/Victoria"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 252.0
+offset_right = 360.0
+offset_bottom = 300.0
+theme_override_colors/font_color = Color(0.36, 0.18, 0.44, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBox_btn_re")
+text = "Volver a jugar"
+
+[connection signal="body_entered" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_entered"]
+[connection signal="body_exited" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_exited"]
+[connection signal="body_entered" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_entered"]
+[connection signal="body_exited" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_exited"]
+[connection signal="pressed" from="HUD/Victoria/SiguienteNivel" to="HUD" method="_on_siguiente_nivel_pressed"]
+[connection signal="pressed" from="HUD/Victoria/Reiniciar" to="HUD" method="_on_reiniciar_pressed"]

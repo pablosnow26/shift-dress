@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/jabon.gd" id="1_jabon"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jabon"]
+radius = 24.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_aviso_jabon"]
+radius = 110.0
+
+[sub_resource type="Gradient" id="Gradient_halo_jabon"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.75, 0.96, 1, 0.45, 0.92, 0.78, 0.98, 0.16, 0.75, 0.96, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo_jabon"]
+gradient = SubResource("Gradient_halo_jabon")
+width = 68
+height = 68
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_dot_jabon"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_dot_jabon"]
+gradient = SubResource("Gradient_dot_jabon")
+width = 14
+height = 14
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_espuma_jabon"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0.96, 0.68, 0.96, 1, 0.74, 0.68, 0.96, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_espuma_jabon"]
+gradient = SubResource("Gradient_espuma_jabon")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_jabon"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 12.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 24.0
+initial_velocity_max = 68.0
+gravity = Vector3(0, -12, 0)
+scale_min = 0.24
+scale_max = 0.52
+color_ramp = SubResource("GradientTexture1D_espuma_jabon")
+
+[node name="Jabon" type="Area2D"]
+z_index = 2
+script = ExtResource("1_jabon")
+
+[node name="HaloJabon" type="Sprite2D" parent="."]
+scale = Vector2(0.82, 0.82)
+texture = SubResource("GradientTexture2D_halo_jabon")
+
+[node name="VisualJabon" type="Node2D" parent="."]
+
+[node name="Sombra" type="Polygon2D" parent="VisualJabon"]
+position = Vector2(0, 10)
+color = Color(0.16, 0.08, 0.16, 0.28)
+polygon = PackedVector2Array(-17, -4, 17, -4, 19, 2, 13, 8, -13, 8, -19, 2)
+
+[node name="Borde" type="Polygon2D" parent="VisualJabon"]
+color = Color(0.28, 0.18, 0.26, 1)
+polygon = PackedVector2Array(-14, -12, 14, -12, 20, -6, 20, 6, 14, 12, -14, 12, -20, 6, -20, -6)
+
+[node name="BaseLateral" type="Polygon2D" parent="VisualJabon"]
+color = Color(0.56, 0.84, 0.88, 1)
+polygon = PackedVector2Array(-13, -10, 13, -10, 18, -5, 18, 5, 13, 10, -13, 10, -18, 5, -18, -5)
+
+[node name="CaraSuperior" type="Polygon2D" parent="VisualJabon"]
+color = Color(0.78, 0.96, 0.98, 1)
+polygon = PackedVector2Array(-12, -10, 12, -10, 17, -5, 17, 2, 12, 6, -12, 6, -17, 2, -17, -5)
+
+[node name="FajaPapel" type="Polygon2D" parent="VisualJabon"]
+color = Color(1, 0.95, 0.88, 0.96)
+polygon = PackedVector2Array(-6, -10, 6, -10, 6, 10, -6, 10)
+
+[node name="RibeteFajaIzq" type="Polygon2D" parent="VisualJabon"]
+color = Color(0.86, 0.65, 0.28, 0.95)
+polygon = PackedVector2Array(-6, -10, -4, -10, -4, 10, -6, 10)
+
+[node name="RibeteFajaDer" type="Polygon2D" parent="VisualJabon"]
+color = Color(0.86, 0.65, 0.28, 0.95)
+polygon = PackedVector2Array(4, -10, 6, -10, 6, 10, 4, 10)
+
+[node name="SelloLavanda" type="Polygon2D" parent="VisualJabon"]
+color = Color(0.76, 0.44, 0.66, 1)
+polygon = PackedVector2Array(0, -4, 4, 0, 0, 4, -4, 0)
+
+[node name="BrilloIzq" type="Polygon2D" parent="VisualJabon"]
+color = Color(1, 1, 1, 0.85)
+polygon = PackedVector2Array(-14, -7, -8, -7, -8, -4, -14, -4)
+
+[node name="BurbujaFlotante1" type="Polygon2D" parent="VisualJabon"]
+position = Vector2(14, -13)
+color = Color(0.95, 1, 1, 0.9)
+polygon = PackedVector2Array(-3.5, -1.5, -1.5, -3.5, 1.5, -3.5, 3.5, -1.5, 3.5, 1.5, 1.5, 3.5, -1.5, 3.5, -3.5, 1.5)
+
+[node name="BurbujaFlotante2" type="Polygon2D" parent="VisualJabon"]
+position = Vector2(-15, -9)
+color = Color(0.88, 0.98, 1, 0.85)
+polygon = PackedVector2Array(-2.5, -1, -1, -2.5, 1, -2.5, 2.5, -1, 2.5, 1, 1, 2.5, -1, 2.5, -2.5, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_jabon")
+
+[node name="ZonaAvisoTutorial" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaAvisoTutorial"]
+shape = SubResource("CircleShape2D_aviso_jabon")
+
+[node name="ParticulasEspuma" type="GPUParticles2D" parent="."]
+z_index = 4
+emitting = false
+amount = 14
+texture = SubResource("GradientTexture2D_dot_jabon")
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("ParticleProcessMaterial_jabon")

@@ -4,23 +4,35 @@ extends CharacterBody2D
 signal integridad_cambiada(nueva_integridad: int)
 signal vestido_destrozado()
 signal salio_del_probador()
+signal entrada_nivel_completada()
 
 @export_group("Movimiento")
+## Modo zig-zag puro (recomendación del profesor): el vestido solo avanza rotando sobre
+## su pivote superior (Arriba) o inferior (Abajo), sin desplazamiento recto libre.
+@export var solo_rotacion_zigzag: bool = true
 @export var velocidad_avance: float = 200.0
-@export var velocidad_rotacion: float = 3.5
+@export var velocidad_rotacion: float = 5.2
+@export var iniciar_en_probador: bool = true
 
-@export_group("Texturas por integridad")
+@export_group("Texturas estáticas (Maniquí / Fallback)")
 @export var textura_100: Texture2D
 @export var textura_80: Texture2D
 @export var textura_60: Texture2D
 @export var textura_40: Texture2D
 @export var textura_20: Texture2D
 
-@export_group("Animación Procedural (B1)")
-@export var amplitud_respiracion: float = 0.045
+@export_group("Spritesheets animados 4x3 (AnimatedSprite2D)")
+@export var sheet_100: Texture2D
+@export var sheet_80: Texture2D
+@export var sheet_60: Texture2D
+@export var sheet_40: Texture2D
+@export var sheet_20: Texture2D
+
+@export_group("Animación Procedural Complementaria")
+@export var amplitud_respiracion: float = 0.032
 @export var velocidad_respiracion: float = 3.2
-@export var amplitud_vaiven_movimiento: float = 0.08
-@export var inclinacion_giro: float = 0.14
+@export var amplitud_vaiven_movimiento: float = 0.06
+@export var inclinacion_giro: float = 0.13
 @export var radio_tutorial_probador: float = 95.0
 
 @onready var punto_arriba: Marker2D = $PuntoArriba
@@ -29,7 +41,7 @@ signal salio_del_probador()
 @onready var indicador_abajo: Node2D = get_node_or_null("PuntoAbajo/IndicadorPivoteAbajo")
 
 @onready var visual_vestido: Node2D = get_node_or_null("VisualVestido")
-@onready var sprite: Sprite2D = get_node_or_null("VisualVestido/Sprite2D")
+@onready var sprite_anim: AnimatedSprite2D = get_node_or_null("VisualVestido/AnimatedSprite2D")
 @onready var halo: Sprite2D = get_node_or_null("VisualVestido/Halo")
 @onready var sombra: Sprite2D = get_node_or_null("VisualVestido/Sombra")
 
@@ -45,6 +57,8 @@ var puede_moverse: bool = true
 var _posicion_inicio: Vector2 = Vector2.ZERO
 var _posicion_inicio_registrada: bool = false
 var _en_probador: bool = true
+var _recordatorio_pivote_timer: float = 0.0
+var _cooldown_sfx_tela: float = 0.0
 
 var _tiempo_anim: float = 0.0
 var _en_movimiento: bool = false
@@ -58,14 +72,88 @@ var _tween_rebote: Tween = null
 
 func _ready() -> void:
 	add_to_group("vestido")
-	integridad = 100
+	if EstadoPartida.modo_dev_movimiento_libre:
+		solo_rotacion_zigzag = false
+
+	_construir_sprite_frames()
+
+	var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+	integridad = EstadoPartida.obtener_integridad_inicial(ruta_nivel)
 	puede_moverse = true
-	_en_probador = true
+	_en_probador = iniciar_en_probador
 	_reiniciar_estado_shader()
 	actualizar_textura()
 	integridad_cambiada.emit(integridad)
-	# Guardamos la posición real de spawn al final del frame (tras nivel_1.gd colocar al vestido en Probador/Spawn)
 	call_deferred("_registrar_posicion_inicio")
+
+
+## Construye el SpriteFrames del AnimatedSprite2D a partir de los 5 spritesheets 4x3 (192x288 por frame)
+func _construir_sprite_frames() -> void:
+	if sprite_anim == null:
+		return
+
+	var frames := SpriteFrames.new()
+	if frames.has_animation("default"):
+		frames.remove_animation("default")
+
+	var estados: Array[Dictionary] = [
+		{"sufijo": "100", "sheet": sheet_100},
+		{"sufijo": "80", "sheet": sheet_80},
+		{"sufijo": "60", "sheet": sheet_60},
+		{"sufijo": "40", "sheet": sheet_40},
+		{"sufijo": "20", "sheet": sheet_20}
+	]
+	var filas: Array[Dictionary] = [
+		{"nombre": "idle", "fila": 0, "fps": 5.5},
+		{"nombre": "mover", "fila": 1, "fps": 9.5},
+		{"nombre": "rotar", "fila": 2, "fps": 11.5}
+	]
+
+	for est: Dictionary in estados:
+		var hoja: Texture2D = est["sheet"] as Texture2D
+		if hoja == null:
+			continue
+		var fw: float = float(hoja.get_width()) / 4.0
+		var fh: float = float(hoja.get_height()) / 3.0
+		var suf: String = String(est["sufijo"])
+
+		for f_info: Dictionary in filas:
+			var anim_name: String = "%s_%s" % [String(f_info["nombre"]), suf]
+			frames.add_animation(anim_name)
+			frames.set_animation_speed(anim_name, float(f_info["fps"]))
+			frames.set_animation_loop(anim_name, true)
+			var fila_idx: int = int(f_info["fila"])
+			for col in range(4):
+				var atlas := AtlasTexture.new()
+				atlas.atlas = hoja
+				atlas.region = Rect2(col * fw, fila_idx * fh, fw, fh)
+				frames.add_frame(anim_name, atlas)
+
+	sprite_anim.sprite_frames = frames
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F2:
+		EstadoPartida.modo_dev_movimiento_libre = not EstadoPartida.modo_dev_movimiento_libre
+		solo_rotacion_zigzag = not EstadoPartida.modo_dev_movimiento_libre
+		_recordatorio_pivote_timer = 0.0
+		GestorSFX.reproducir("boton", -5.0, 1.1 if EstadoPartida.modo_dev_movimiento_libre else 0.92)
+		var hud: Node = get_tree().current_scene.get_node_or_null("HUD") if get_tree().current_scene != null else null
+		if hud != null and hud.has_method("mostrar_aviso_flotante"):
+			if EstadoPartida.modo_dev_movimiento_libre:
+				hud.mostrar_aviso_flotante(
+					"🛠️ Modo Testeo (Dev)",
+					"Movimiento anterior activado (avance recto + pivotes). Pulsa [F2] para volver a Zig-Zag puro.",
+					Color(0.28, 0.56, 0.78, 1.0),
+					2.8
+				)
+			else:
+				hud.mostrar_aviso_flotante(
+					"✨ Modo Juego (Zig-Zag)",
+					"Movimiento en zig-zag puro activado. Pulsa [F2] si necesitas el modo testeo.",
+					Color(0.68, 0.42, 0.62, 1.0),
+					2.4
+				)
 
 
 func _registrar_posicion_inicio() -> void:
@@ -74,17 +162,52 @@ func _registrar_posicion_inicio() -> void:
 	_actualizar_indicadores_pivote()
 
 
+func iniciar_entrada_desde_puerta() -> void:
+	iniciar_en_probador = false
+	_en_probador = false
+	puede_moverse = false
+	velocity = Vector2.ZERO
+	_actualizar_indicadores_pivote()
+
+
+func finalizar_entrada_desde_puerta() -> void:
+	_en_probador = false
+	puede_moverse = true
+	_posicion_inicio = global_position
+	_posicion_inicio_registrada = true
+	_actualizar_indicadores_pivote()
+	entrada_nivel_completada.emit()
+
+
+func reaparecer_en_inicio(pos_destino: Vector2) -> void:
+	global_position = pos_destino
+	rotation = 0.0
+	velocity = Vector2.ZERO
+	puede_moverse = true
+	if visual_vestido != null:
+		visual_vestido.modulate.a = 1.0
+	_disparar_rebote(Vector2(1.20, 0.85), 0.28)
+	_actualizar_indicadores_pivote()
+
+
 func _physics_process(delta: float) -> void:
+	if _recordatorio_pivote_timer > 0.0:
+		_recordatorio_pivote_timer = maxf(0.0, _recordatorio_pivote_timer - delta)
+	if _cooldown_sfx_tela > 0.0:
+		_cooldown_sfx_tela = maxf(0.0, _cooldown_sfx_tela - delta)
+
 	if _posicion_inicio_registrada and _en_probador:
 		if global_position.distance_to(_posicion_inicio) > radio_tutorial_probador:
 			_en_probador = false
 			salio_del_probador.emit()
+			entrada_nivel_completada.emit()
 
 	if not puede_moverse:
 		velocity = Vector2.ZERO
 		_en_movimiento = false
 		_rotando = false
 		_actualizar_indicadores_pivote()
+		_actualizar_animacion_sprite()
 		_actualizar_animacion_procedural(delta)
 		return
 
@@ -104,37 +227,51 @@ func _physics_process(delta: float) -> void:
 	else:
 		pivote_actual = null
 
-	_actualizar_indicadores_pivote()
-
 	_en_movimiento = false
 	_rotando = false
 	_direccion_visual = direccion
 
 	if direccion != 0.0 and not ambos_pulsados:
-		_en_movimiento = true
 		if pivote_actual != null:
+			_en_movimiento = true
 			_rotando = true
-			rotar_sobre_pivote(pivote_actual, velocidad_rotacion * sentido_giro * direccion * delta)
-		else:
+			var se_movio: bool = rotar_sobre_pivote(pivote_actual, velocidad_rotacion * sentido_giro * direccion * delta)
+			if se_movio and _cooldown_sfx_tela <= 0.0:
+				GestorSFX.reproducir("tela_giro", -14.0, randf_range(0.92, 1.14))
+				_cooldown_sfx_tela = 0.27
+		elif not solo_rotacion_zigzag:
+			_en_movimiento = true
 			velocity = transform.x * velocidad_avance * direccion
 			move_and_slide()
+			if _cooldown_sfx_tela <= 0.0:
+				GestorSFX.reproducir("tela_giro", -16.0, randf_range(0.88, 1.05))
+				_cooldown_sfx_tela = 0.30
+		else:
+			velocity = Vector2.ZERO
+			_recordatorio_pivote_timer = 0.45
 	else:
 		velocity = Vector2.ZERO
 
+	_actualizar_indicadores_pivote()
+	_actualizar_animacion_sprite()
 	_actualizar_animacion_procedural(delta)
 
 
-## Rota sobre el pivote activo comprobando colisiones para no atravesar paredes ni estanterías
-func rotar_sobre_pivote(pivote: Marker2D, angulo: float) -> void:
+## Rota sobre el pivote activo comprobando colisiones (con paso intermedio suave cerca de muebles)
+func rotar_sobre_pivote(pivote: Marker2D, angulo: float) -> bool:
 	var pos_pivote: Vector2 = pivote.global_position
 	var offset: Vector2 = global_position - pos_pivote
-	var nueva_posicion: Vector2 = pos_pivote + offset.rotated(angulo)
-	var nueva_rotacion: float = rotation + angulo
 
-	var transform_destino: Transform2D = Transform2D(nueva_rotacion, nueva_posicion)
-	if not test_move(transform_destino, Vector2.ZERO):
-		global_position = nueva_posicion
-		rotation = nueva_rotacion
+	for factor: float in [1.0, 0.5]:
+		var ang_prueba: float = angulo * factor
+		var nueva_posicion: Vector2 = pos_pivote + offset.rotated(ang_prueba)
+		var nueva_rotacion: float = rotation + ang_prueba
+		var transform_destino: Transform2D = Transform2D(nueva_rotacion, nueva_posicion)
+		if not test_move(transform_destino, Vector2.ZERO):
+			global_position = nueva_posicion
+			rotation = nueva_rotacion
+			return true
+	return false
 
 
 func recibir_dano(cantidad: int) -> void:
@@ -148,6 +285,8 @@ func recibir_dano(cantidad: int) -> void:
 
 	if integridad == 0:
 		puede_moverse = false
+		var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+		EstadoPartida.registrar_muerte(ruta_nivel)
 		vestido_destrozado.emit()
 		get_tree().call_deferred("reload_current_scene")
 
@@ -162,58 +301,86 @@ func limpiar(cantidad: int) -> void:
 	_efecto_limpieza()
 
 
+## Devuelve la textura estática correspondiente a la integridad actual (para vestir el maniquí)
 func obtener_textura_actual() -> Texture2D:
-	if sprite != null:
-		return sprite.texture
-	return textura_100
+	if integridad > 80:
+		return textura_100
+	elif integridad > 60:
+		return textura_80
+	elif integridad > 40:
+		return textura_60
+	elif integridad > 20:
+		return textura_40
+	return textura_20
+
+
+func _obtener_sufijo_integridad() -> String:
+	if integridad > 80:
+		return "100"
+	elif integridad > 60:
+		return "80"
+	elif integridad > 40:
+		return "60"
+	elif integridad > 20:
+		return "40"
+	return "20"
 
 
 func actualizar_textura() -> void:
-	if sprite == null:
+	_actualizar_animacion_sprite()
+	_actualizar_brillo_nuevo()
+
+
+func _actualizar_animacion_sprite() -> void:
+	if sprite_anim == null or sprite_anim.sprite_frames == null:
 		return
 
-	if integridad > 80:
-		sprite.texture = textura_100
-	elif integridad > 60:
-		sprite.texture = textura_80
-	elif integridad > 40:
-		sprite.texture = textura_60
-	elif integridad > 20:
-		sprite.texture = textura_40
-	else:
-		sprite.texture = textura_20
+	var base: String = "idle"
+	if _rotando:
+		base = "rotar"
+	elif _en_movimiento:
+		base = "mover"
 
-	_actualizar_brillo_nuevo()
+	var objetivo: String = "%s_%s" % [base, _obtener_sufijo_integridad()]
+	if sprite_anim.sprite_frames.has_animation(objetivo):
+		if sprite_anim.animation != objetivo:
+			var frame_previo: int = sprite_anim.frame
+			var progreso_previo: float = sprite_anim.frame_progress
+			sprite_anim.play(objetivo)
+			sprite_anim.set_frame_and_progress(frame_previo % 4, progreso_previo)
+		elif not sprite_anim.is_playing():
+			sprite_anim.play(objetivo)
 
 
 ## El brillo diagonal de "vestido nuevo" solo aparece cuando el vestido está al 100% limpio
 func _actualizar_brillo_nuevo() -> void:
-	if sprite == null or not (sprite.material is ShaderMaterial):
+	if sprite_anim == null or not (sprite_anim.material is ShaderMaterial):
 		return
-	var mat: ShaderMaterial = sprite.material as ShaderMaterial
+	var mat: ShaderMaterial = sprite_anim.material as ShaderMaterial
 	var esta_impecable: bool = integridad >= 100
 	mat.set_shader_parameter("intensidad_destello", 0.22 if esta_impecable else 0.0)
 	mat.set_shader_parameter("brillo_vestido", 1.14 if esta_impecable else 1.05)
 
 
 func _reiniciar_estado_shader() -> void:
-	if sprite == null or not (sprite.material is ShaderMaterial):
+	if sprite_anim == null or not (sprite_anim.material is ShaderMaterial):
 		return
-	var mat: ShaderMaterial = sprite.material as ShaderMaterial
+	var mat: ShaderMaterial = sprite_anim.material as ShaderMaterial
 	mat.set_shader_parameter("cantidad_flash", 0.0)
 	mat.set_shader_parameter("color_flash", Color(1.0, 1.0, 1.0, 1.0))
 	_actualizar_brillo_nuevo()
 
 
 func _actualizar_indicadores_pivote() -> void:
+	var mostrar_guia_pivotes: bool = _en_probador or _recordatorio_pivote_timer > 0.0
 	if indicador_arriba != null:
 		if indicador_arriba.has_method("establecer_modo_tutorial"):
-			indicador_arriba.establecer_modo_tutorial(_en_probador)
+			indicador_arriba.establecer_modo_tutorial(mostrar_guia_pivotes)
 		if indicador_arriba.has_method("establecer_activo"):
 			indicador_arriba.establecer_activo(pivote_actual == punto_arriba)
 	if indicador_abajo != null:
 		if indicador_abajo.has_method("establecer_modo_tutorial"):
-			indicador_abajo.establecer_modo_tutorial(_en_probador)
+			indicador_abajo.establecer_modo_tutorial(mostrar_guia_pivotes)
 		if indicador_abajo.has_method("establecer_activo"):
 			indicador_abajo.establecer_activo(pivote_actual == punto_abajo)
 
@@ -232,18 +399,18 @@ func _actualizar_animacion_procedural(delta: float) -> void:
 	var desplazamiento_flote: Vector2 = Vector2.ZERO
 
 	if _rotando:
-		var onda_giro: float = sin(_tiempo_anim * 14.0) * 0.04
-		escala_objetivo = Vector2(1.06 + onda_giro, 0.96 - onda_giro * 0.5)
+		var onda_giro: float = sin(_tiempo_anim * 14.0) * 0.035
+		escala_objetivo = Vector2(1.05 + onda_giro, 0.96 - onda_giro * 0.5)
 		rot_visual_objetivo = -sentido_giro * _direccion_visual * inclinacion_giro
 	elif _en_movimiento:
 		var onda_mov: float = sin(_tiempo_anim * 12.0)
-		escala_objetivo = Vector2(1.0 + amplitud_vaiven_movimiento * onda_mov, 1.0 - amplitud_vaiven_movimiento * 0.6 * onda_mov)
-		rot_visual_objetivo = onda_mov * 0.07
-		desplazamiento_flote = Vector2(0.0, abs(onda_mov) * -2.5)
+		escala_objetivo = Vector2(1.0 + amplitud_vaiven_movimiento * onda_mov, 1.0 - amplitud_vaiven_movimiento * 0.5 * onda_mov)
+		rot_visual_objetivo = onda_mov * 0.06
+		desplazamiento_flote = Vector2(0.0, abs(onda_mov) * -2.2)
 	else:
 		var onda_idle: float = sin(_tiempo_anim * velocidad_respiracion)
-		escala_objetivo = Vector2(1.0 + amplitud_respiracion * onda_idle, 1.0 - amplitud_respiracion * 0.7 * onda_idle)
-		desplazamiento_flote = Vector2(0.0, onda_idle * -1.8)
+		escala_objetivo = Vector2(1.0 + amplitud_respiracion * onda_idle, 1.0 - amplitud_respiracion * 0.6 * onda_idle)
+		desplazamiento_flote = Vector2(0.0, onda_idle * -1.4)
 
 	visual_vestido.scale = visual_vestido.scale.lerp(escala_objetivo * _escala_rebote, minf(1.0, delta * 14.0))
 	visual_vestido.rotation = lerpf(visual_vestido.rotation, rot_visual_objetivo, minf(1.0, delta * 12.0))
@@ -280,9 +447,9 @@ func _efecto_limpieza() -> void:
 
 
 func _disparar_flash(color: Color, intensidad: float, duracion: float) -> void:
-	if sprite == null or not (sprite.material is ShaderMaterial):
+	if sprite_anim == null or not (sprite_anim.material is ShaderMaterial):
 		return
-	var mat: ShaderMaterial = sprite.material as ShaderMaterial
+	var mat: ShaderMaterial = sprite_anim.material as ShaderMaterial
 	mat.set_shader_parameter("color_flash", color)
 	mat.set_shader_parameter("cantidad_flash", intensidad)
 

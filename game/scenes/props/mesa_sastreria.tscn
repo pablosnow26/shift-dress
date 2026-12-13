@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_2_taller/mobiliario/mesa_maquina_coser.png" id="1_mesa"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mesa_sastreria"]
+size = Vector2(168, 96)
+
+[node name="MesaSastreria" type="StaticBody2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.64, 0.6)
+texture = ExtResource("1_mesa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_mesa_sastreria")

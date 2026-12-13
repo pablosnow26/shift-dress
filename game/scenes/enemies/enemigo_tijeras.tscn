@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemigo_tijeras.gd" id="1_enemigo"]
-[ext_resource type="Texture2D" uid="uid://u6xjsumu8g3k" path="res://assets/textures/modista_tijeras.png" id="2_modista"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_2_taller/modista_tijeras.png" id="2_modista"]
 [ext_resource type="Shader" uid="uid://ckgrkqkra3xnj" path="res://assets/shaders/contorno_vestido.gdshader" id="3_shader"]
 [ext_resource type="Script" path="res://scripts/enemies/tijeras_visual.gd" id="4_tijeras"]
 
@@ -33,7 +33,7 @@ fill_to = Vector2(0.5, 0)
 resource_local_to_scene = true
 shader = ExtResource("3_shader")
 shader_parameter/color_outline = Color(0.98, 0.42, 0.5, 0.9)
-shader_parameter/grosor_outline = 4.5
+shader_parameter/grosor_outline = 6.5
 shader_parameter/velocidad_pulso = 3.2
 shader_parameter/intensidad_pulso = 0.2
 shader_parameter/brillo_vestido = 1.06

@@ -34,9 +34,11 @@ enum Estado {
 @export var tiempo_memoria_persecucion: float = 2.4
 
 @export_group("Ataque y Cinemática de Tijeras")
-@export var distancia_corte: float = 48.0
-@export var dano_tijeras: int = 20
-@export var tiempo_enfriamiento_corte: float = 2.8
+@export var distancia_corte: float = 58.0
+@export var dano_tijeras: int = 50
+@export var devolver_al_inicio_tras_corte: bool = true
+@export var punto_respawn_vestido: Marker2D = null
+@export var tiempo_enfriamiento_corte: float = 2.4
 
 @onready var visual_enemigo: Node2D = $VisualEnemigo
 @onready var sprite: Sprite2D = $VisualEnemigo/Sprite2D
@@ -95,6 +97,11 @@ func _inicializar_referencias() -> void:
 		vestido = nodo_vestido as Vestido
 		if not vestido.salio_del_probador.is_connected(_on_vestido_salio_probador):
 			vestido.salio_del_probador.connect(_on_vestido_salio_probador)
+		if vestido.has_signal("entrada_nivel_completada") and not vestido.entrada_nivel_completada.is_connected(_on_vestido_salio_probador):
+			vestido.entrada_nivel_completada.connect(_on_vestido_salio_probador)
+
+	if punto_respawn_vestido == null:
+		punto_respawn_vestido = get_node_or_null("../SpawnEntrada") as Marker2D
 
 	if get_tree().current_scene != null:
 		_hud_ref = get_tree().current_scene.get_node_or_null("HUD")
@@ -253,6 +260,8 @@ func _iniciar_persecucion() -> void:
 	_actualizar_cartel_npc("!", Color(0.86, 0.18, 0.25, 0.96), true)
 	_notificar_alerta_hud(2)
 
+	if recien_detectado:
+		GestorSFX.reproducir("alerta_modista", -3.0)
 	if recien_detectado and visual_enemigo != null:
 		# Pequeño salto cómico de "¡Ajá!" al descubrir al vestido
 		var tw: Tween = create_tween()
@@ -501,6 +510,7 @@ func _ejecutar_cinematica_tijeras() -> void:
 	_actualizar_cono_vision(false)
 	_actualizar_cartel_npc("✂", Color(0.78, 0.14, 0.34, 0.98), true)
 	_notificar_alerta_hud(3, "✂️ ¡CORTANDO VESTIDO!")
+	GestorSFX.reproducir("atrapado_modista", -3.0)
 	cinematica_tijeras_iniciada.emit()
 
 	# Colocar a la modista encarando limpiamente al vestido sin solaparlo
@@ -511,25 +521,29 @@ func _ejecutar_cinematica_tijeras() -> void:
 	dir_desde_vestido = dir_desde_vestido.normalized()
 	_direccion_mirada = -dir_desde_vestido
 
-	var tw_pos_npc: Tween = create_tween()
-	tw_pos_npc.set_trans(Tween.TRANS_CUBIC)
-	tw_pos_npc.set_ease(Tween.EASE_OUT)
-	tw_pos_npc.tween_property(self, "global_position", pos_vestido + dir_desde_vestido * 44.0, 0.16)
+	var pos_objetivo_npc: Vector2 = pos_vestido + dir_desde_vestido * 44.0
+	if not test_move(Transform2D(0.0, pos_objetivo_npc), Vector2.ZERO):
+		var tw_pos_npc: Tween = create_tween()
+		tw_pos_npc.set_trans(Tween.TRANS_CUBIC)
+		tw_pos_npc.set_ease(Tween.EASE_OUT)
+		tw_pos_npc.tween_property(self, "global_position", pos_objetivo_npc, 0.16)
 
-	# 1. Encuadre de cámara cinematográfico (ligero zoom hacia el vestido)
+	# 1. Encuadre de cámara cinematográfico (pausa el seguimiento cercano y hace zoom hacia el vestido)
 	var camara: Camera2D = get_viewport().get_camera_2d()
 	var cam_pos_original: Vector2 = Vector2(640, 360)
-	var cam_zoom_original: Vector2 = Vector2(0.95, 0.95)
+	var cam_zoom_original: Vector2 = Vector2(1.28, 1.28)
 	if camara != null:
+		if camara.has_method("pausar_seguimiento"):
+			camara.pausar_seguimiento(true)
 		cam_pos_original = camara.global_position
 		cam_zoom_original = camara.zoom
-		var foco_cam: Vector2 = cam_pos_original.lerp(pos_vestido, 0.38)
+		var foco_cam: Vector2 = cam_pos_original.lerp(pos_vestido, 0.55)
 		var tw_cam_in: Tween = create_tween()
 		tw_cam_in.set_parallel(true)
 		tw_cam_in.set_trans(Tween.TRANS_CUBIC)
 		tw_cam_in.set_ease(Tween.EASE_OUT)
 		tw_cam_in.tween_property(camara, "global_position", foco_cam, 0.24)
-		tw_cam_in.tween_property(camara, "zoom", cam_zoom_original * 1.24, 0.24)
+		tw_cam_in.tween_property(camara, "zoom", cam_zoom_original * 1.22, 0.24)
 
 	# 2. Bandas negras/ciruela de cinemática + rótulo dramático
 	var capa_cine: CanvasLayer = _crear_overlay_cinematica()
@@ -610,14 +624,17 @@ func _ejecutar_cinematica_tijeras() -> void:
 
 	_cerrar_overlay_cinematica(capa_cine)
 
+	var destino_cam_retorno: Vector2 = cam_pos_original
 	if camara != null and is_instance_valid(camara):
 		var tw_cam_out: Tween = create_tween()
 		tw_cam_out.set_parallel(true)
 		tw_cam_out.set_trans(Tween.TRANS_CUBIC)
 		tw_cam_out.set_ease(Tween.EASE_IN_OUT)
-		tw_cam_out.tween_property(camara, "global_position", cam_pos_original, 0.26)
-		tw_cam_out.tween_property(camara, "zoom", cam_zoom_original, 0.26)
+		tw_cam_out.tween_property(camara, "global_position", destino_cam_retorno, 0.30)
+		tw_cam_out.tween_property(camara, "zoom", cam_zoom_original, 0.30)
 		await tw_cam_out.finished
+		if is_instance_valid(camara) and camara.has_method("pausar_seguimiento"):
+			camara.pausar_seguimiento(false)
 
 	if not is_inside_tree():
 		return
@@ -627,13 +644,29 @@ func _ejecutar_cinematica_tijeras() -> void:
 	_cambiar_a_regreso()
 
 	if vestido != null and is_instance_valid(vestido) and vestido.integridad > 0:
-		vestido.puede_moverse = true
+		if devolver_al_inicio_tras_corte:
+			var destino_respawn: Vector2 = punto_respawn_vestido.global_position if punto_respawn_vestido != null else vestido._posicion_inicio
+			if vestido.has_method("reaparecer_en_inicio"):
+				vestido.reaparecer_en_inicio(destino_respawn)
+			else:
+				vestido.global_position = destino_respawn
+				vestido.puede_moverse = true
+			if _hud_ref != null and _hud_ref.has_method("mostrar_aviso_flotante"):
+				_hud_ref.mostrar_aviso_flotante(
+					"✂️ ¡Vestido recortado! (-%d%%)" % dano_tijeras,
+					"Has vuelto a la entrada de la tienda. ¡Esquiva el cono de visión de la modista!",
+					Color(0.84, 0.22, 0.28, 1.0),
+					3.8
+				)
+		else:
+			vestido.puede_moverse = true
 		_aplicar_parpadeo_escape_vestido()
 
 	cinematica_tijeras_finalizada.emit()
 
 
 func _disparar_efecto_tijeretazo(pos_impacto: Vector2, texto_onomatopeya: String, es_golpe_final: bool) -> void:
+	GestorSFX.reproducir("tijeras", -1.5 if es_golpe_final else -3.0, randf_range(0.94, 1.12))
 	if particulas_hilos != null:
 		particulas_hilos.global_position = pos_impacto
 		particulas_hilos.restart()

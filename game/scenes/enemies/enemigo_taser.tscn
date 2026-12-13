@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemigo_taser.gd" id="1_taser"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/segurata_taser.png" id="2_tex"]
+[ext_resource type="Shader" path="res://assets/shaders/contorno_vestido.gdshader" id="3_shader"]
+
+[sub_resource type="CircleShape2D" id="Circle_col_segurata"]
+radius = 18.0
+
+[sub_resource type="Gradient" id="Grad_sombra_seg"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0.08, 0.04, 0.14, 0.45, 0.08, 0.04, 0.14, 0.16, 0.08, 0.04, 0.14, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_sombra_seg"]
+gradient = SubResource("Grad_sombra_seg")
+width = 64
+height = 48
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Grad_halo_seg"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.88, 0.44, 0.48, 0.35, 0.84, 1, 0.18, 0.35, 0.84, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_halo_seg"]
+gradient = SubResource("Grad_halo_seg")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_segurata"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
+shader_parameter/color_outline = Color(1, 0.92, 0.54, 0.95)
+shader_parameter/grosor_outline = 5.2
+shader_parameter/velocidad_pulso = 2.6
+shader_parameter/intensidad_pulso = 0.2
+shader_parameter/brillo_vestido = 1.08
+shader_parameter/saturacion_vestido = 1.12
+shader_parameter/intensidad_destello = 0.0
+shader_parameter/velocidad_destello = 0.55
+shader_parameter/color_flash = Color(1, 1, 1, 1)
+shader_parameter/cantidad_flash = 0.0
+
+[sub_resource type="Gradient" id="Grad_chispa_dot"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 0.85, 1, 0.28, 0.9, 1, 0.8, 0.28, 0.9, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_chispa_dot"]
+gradient = SubResource("Grad_chispa_dot")
+width = 14
+height = 14
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Grad_chispa_ramp"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.98, 0.68, 1, 0.22, 0.88, 1, 0.85, 0.22, 0.88, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_chispa_ramp"]
+gradient = SubResource("Grad_chispa_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_chispas"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 16.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 45.0
+initial_velocity_max = 125.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.24
+scale_max = 0.55
+color_ramp = SubResource("GradTex_chispa_ramp")
+
+[node name="EnemigoTaser" type="CharacterBody2D"]
+z_index = 3
+motion_mode = 1
+script = ExtResource("1_taser")
+
+[node name="ConoVision" type="Polygon2D" parent="."]
+z_index = -1
+color = Color(1, 0.94, 0.62, 0.24)
+
+[node name="BordeCono" type="Line2D" parent="."]
+z_index = -1
+width = 2.2
+default_color = Color(1, 0.88, 0.46, 0.46)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
+shape = SubResource("Circle_col_segurata")
+
+[node name="VisualEnemigo" type="Node2D" parent="."]
+
+[node name="HaloAlerta" type="Sprite2D" parent="VisualEnemigo"]
+position = Vector2(0, 2)
+scale = Vector2(0.95, 0.95)
+texture = SubResource("GradTex_halo_seg")
+
+[node name="Sombra" type="Sprite2D" parent="VisualEnemigo"]
+position = Vector2(0, 22)
+scale = Vector2(0.92, 0.72)
+texture = SubResource("GradTex_sombra_seg")
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualEnemigo"]
+material = SubResource("ShaderMat_segurata")
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("2_tex")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 14.0
+target_desired_distance = 12.0
+
+[node name="CartelAlerta" type="Node2D" parent="."]
+visible = false
+z_index = 12
+position = Vector2(0, -48)
+
+[node name="Fondo" type="PanelContainer" parent="CartelAlerta"]
+offset_left = -20.0
+offset_top = -15.0
+offset_right = 20.0
+offset_bottom = 15.0
+
+[node name="Etiqueta" type="Label" parent="CartelAlerta/Fondo"]
+layout_mode = 2
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ParticulasChispas" type="GPUParticles2D" parent="."]
+z_index = 10
+emitting = false
+amount = 20
+texture = SubResource("GradTex_chispa_dot")
+lifetime = 0.36
+process_material = SubResource("PartMat_chispas")

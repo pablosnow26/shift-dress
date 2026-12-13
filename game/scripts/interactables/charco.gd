@@ -42,6 +42,7 @@ func _on_body_entered(body: Node2D) -> void:
 
 	_ultimo_golpe_ms = ahora_ms
 	body.recibir_dano(dano)
+	GestorSFX.reproducir("charco", -3.0, randf_range(0.92, 1.08))
 	_animar_chapoteo()
 
 

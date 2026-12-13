@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/charco.gd" id="1_charco"]
-[ext_resource type="Texture2D" path="res://assets/textures/charco.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/textures/comun/charco.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_aviso"]
 radius = 115.0

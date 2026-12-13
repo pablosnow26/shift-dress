@@ -11,6 +11,10 @@ signal salida_completada()
 @export var empieza_bloqueada: bool = true
 @export var destino_camara: Marker2D = null
 @export var es_fin_de_nivel: bool = true
+@export var direccion_salida: Vector2 = Vector2.RIGHT
+@export var texto_salir: String = "Salir de la tienda"
+@export var color_luz_desbloqueada: Color = Color(1.0, 0.95, 0.72, 0.16)
+@export var color_luz_abierta: Color = Color(1.0, 0.96, 0.78, 0.38)
 
 @onready var hoja_puerta: Node2D = $HojaPuerta
 @onready var halo_puerta: Sprite2D = get_node_or_null("HaloPuerta")
@@ -34,13 +38,38 @@ func _ready() -> void:
 		zona_interaccion.body_exited.connect(_on_zona_body_exited)
 
 	desbloqueada = not empieza_bloqueada
+	_ajustar_orientacion_burbuja()
 	_actualizar_estado_bloqueo(false)
+
+
+## Mantiene la etiqueta [E] horizontal aunque la puerta se coloque rotada en la pared inferior
+func configurar_en_pared(pos_pared: Vector2, rotacion_rad: float, dir_salida: Vector2, pos_camara_destino: Vector2) -> void:
+	global_position = pos_pared
+	rotation = rotacion_rad
+	direccion_salida = dir_salida.normalized()
+	if destino_camara != null:
+		destino_camara.global_position = pos_camara_destino
+	_ajustar_orientacion_burbuja()
+
+
+func _ajustar_orientacion_burbuja() -> void:
+	if burbuja == null:
+		return
+	burbuja.rotation = -rotation
+	if direccion_salida.y > 0.5:
+		# Puerta en pared inferior: etiqueta un poco más arriba hacia el interior de la tienda
+		burbuja.position = Vector2(-58.0, 0.0)
+	else:
+		burbuja.position = Vector2(-50.0, -58.0)
+	if "_pos_base" in burbuja:
+		burbuja._pos_base = burbuja.position
 
 
 func desbloquear() -> void:
 	if desbloqueada:
 		return
 	desbloqueada = true
+	GestorSFX.reproducir("puerta_desbloqueada", -3.5)
 	_actualizar_estado_bloqueo(true)
 
 
@@ -51,7 +80,7 @@ func _actualizar_estado_bloqueo(con_animacion: bool) -> void:
 			halo_puerta.show()
 		if luz_exterior != null:
 			luz_exterior.show()
-			luz_exterior.color = Color(1.0, 0.95, 0.72, 0.16)
+			luz_exterior.color = color_luz_desbloqueada
 		if luz_estado != null:
 			luz_estado.color = Color(0.28, 0.85, 0.48, 1.0)
 		if particulas_salida != null:
@@ -59,7 +88,7 @@ func _actualizar_estado_bloqueo(con_animacion: bool) -> void:
 		if burbuja != null:
 			burbuja.mostrar_siempre_tutorial = true
 			burbuja.texto_lejos = "Salida"
-			burbuja.establecer_cerca(vestido_cerca != null, "Salir de la tienda")
+			burbuja.establecer_cerca(vestido_cerca != null, texto_salir)
 		if con_animacion:
 			var tw: Tween = create_tween()
 			tw.set_trans(Tween.TRANS_BACK)
@@ -114,6 +143,7 @@ func abrir_y_salir(vestido: Node2D) -> void:
 		return
 
 	esta_abierta = true
+	GestorSFX.reproducir("puerta_abrir", -3.0)
 	colision_puerta.set_deferred("disabled", true)
 	if burbuja != null:
 		burbuja.desactivar()
@@ -127,21 +157,22 @@ func abrir_y_salir(vestido: Node2D) -> void:
 	tw_puerta.set_ease(Tween.EASE_OUT)
 	tw_puerta.tween_property(hoja_puerta, "rotation", -1.25, 0.35)
 	if luz_exterior != null:
-		tw_puerta.tween_property(luz_exterior, "color", Color(1.0, 0.96, 0.78, 0.38), 0.35)
+		tw_puerta.tween_property(luz_exterior, "color", color_luz_abierta, 0.35)
 
 	# 2. Desplazar la cámara hacia la siguiente zona/habitación
 	if destino_camara != null:
 		puerta_abierta.emit(destino_camara.global_position)
 
-	# 3. Hacer que el vestido cruce suavemente el umbral de la puerta
+	# 3. Hacer que el vestido cruce suavemente el umbral en la dirección de la puerta (derecha o abajo)
 	if vestido != null:
 		if "puede_moverse" in vestido:
 			vestido.puede_moverse = false
+		var dir_norm: Vector2 = direccion_salida.normalized() if direccion_salida.length_squared() > 0.01 else Vector2.RIGHT
 		var tw_vestido: Tween = create_tween()
 		tw_vestido.set_parallel(true)
 		tw_vestido.set_trans(Tween.TRANS_CUBIC)
 		tw_vestido.set_ease(Tween.EASE_IN_OUT)
-		tw_vestido.tween_property(vestido, "global_position", global_position + Vector2(85, 0), 0.72)
+		tw_vestido.tween_property(vestido, "global_position", global_position + dir_norm * 85.0, 0.72)
 		tw_vestido.tween_property(vestido, "modulate:a", 0.0, 0.65)
 		await tw_vestido.finished
 	else:
@@ -157,7 +188,7 @@ func _on_zona_body_entered(body: Node2D) -> void:
 	vestido_cerca = body
 	if burbuja != null:
 		if desbloqueada:
-			burbuja.establecer_cerca(true, "Salir de la tienda")
+			burbuja.establecer_cerca(true, texto_salir)
 		else:
 			burbuja.establecer_cerca(true, "Bloqueada (viste el maniquí)")
 

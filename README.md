@@ -25,15 +25,17 @@ shift-dress/
     │   ├── shaders/           # Shader de contorno luminoso y destello
     │   └── audio/             # (Próximamente: música y SFX)
     ├── scenes/
-    │   ├── levels/nivel_1.tscn
+    │   ├── levels/            # nivel_1.tscn (tutorial), nivel_2.tscn (IA Modista con Tijeras)
+    │   ├── enemies/           # enemigo_tijeras.tscn
     │   ├── player/vestido.tscn
     │   ├── interactables/     # charco.tscn, puerta_salida.tscn
     │   └── ui/                # burbuja_interaccion.tscn
     └── scripts/
         ├── player/            # vestido.gd, indicador_pivote.gd
+        ├── enemies/           # enemigo_tijeras.gd, tijeras_visual.gd
         ├── interactables/     # charco.gd, estacion_limpieza.gd, maniqui.gd, puerta.gd, espejo_secreto.gd
         ├── camera/            # camara_habitaciones.gd
-        ├── levels/            # nivel_1.gd
+        ├── levels/            # nivel_1.gd, nivel_2.gd
         └── ui/                # hud.gd, burbuja_interaccion.gd
 ```
 

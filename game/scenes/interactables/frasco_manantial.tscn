@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/frasco_manantial.gd" id="1_manantial"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/frasco_manantial.png" id="2_tex"]
+[ext_resource type="Shader" path="res://assets/shaders/contorno_vestido.gdshader" id="3_shader"]
+
+[sub_resource type="Gradient" id="Grad_halo_man"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(0.32, 0.94, 1, 0.48, 0.68, 0.46, 1, 0.18, 0.68, 0.46, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_halo_man"]
+gradient = SubResource("Grad_halo_man")
+width = 80
+height = 80
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_frasco"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
+shader_parameter/color_outline = Color(0.68, 0.98, 1, 0.95)
+shader_parameter/grosor_outline = 2.0
+shader_parameter/velocidad_pulso = 3.0
+shader_parameter/intensidad_pulso = 0.25
+shader_parameter/brillo_vestido = 1.12
+shader_parameter/saturacion_vestido = 1.15
+shader_parameter/intensidad_destello = 0.14
+shader_parameter/velocidad_destello = 0.65
+shader_parameter/color_flash = Color(1, 1, 1, 1)
+shader_parameter/cantidad_flash = 0.0
+
+[sub_resource type="CircleShape2D" id="Circle_col_man"]
+radius = 22.0
+
+[sub_resource type="CircleShape2D" id="Circle_aviso_man"]
+radius = 104.0
+
+[sub_resource type="Gradient" id="Grad_dot_agua"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.48, 0.96, 1, 0.8, 0.48, 0.96, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_dot_agua"]
+gradient = SubResource("Grad_dot_agua")
+width = 14
+height = 14
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Grad_agua_ramp"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.95, 1, 1, 1, 0.36, 0.92, 1, 0.78, 0.72, 0.46, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_agua_ramp"]
+gradient = SubResource("Grad_agua_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_agua"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 14.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 32.0
+initial_velocity_max = 82.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.24
+scale_max = 0.52
+color_ramp = SubResource("GradTex_agua_ramp")
+
+[node name="FrascoManantial" type="Area2D"]
+z_index = 2
+script = ExtResource("1_manantial")
+
+[node name="HaloManantial" type="Sprite2D" parent="."]
+scale = Vector2(0.86, 0.86)
+texture = SubResource("GradTex_halo_man")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+material = SubResource("ShaderMat_frasco")
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_col_man")
+
+[node name="ZonaAvisoTutorial" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaAvisoTutorial"]
+shape = SubResource("Circle_aviso_man")
+
+[node name="ParticulasAgua" type="GPUParticles2D" parent="."]
+z_index = 4
+emitting = false
+amount = 16
+texture = SubResource("GradTex_dot_agua")
+lifetime = 0.52
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("PartMat_agua")

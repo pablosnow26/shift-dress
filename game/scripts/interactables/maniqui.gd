@@ -1,7 +1,8 @@
 extends Area2D
 
-## Al interactuar con el maniquí se registra la integridad final, aparece el aviso de
-## nivel completado SIN pausar la partida y se desbloquea la puerta de salida.
+## Al interactuar con el maniquí se guarda el checkpoint del objetivo en EstadoPartida,
+## aparece el aviso de nivel completado SIN pausar y se desbloquea la puerta de salida.
+## Si el jugador muere después (ej. por la modista), el maniquí se restaura ya vestido.
 signal meta_completada(integridad_final: int)
 
 var vestido: Node2D = null
@@ -21,6 +22,23 @@ func _ready() -> void:
 	vestido_puesto.hide()
 	if burbuja != null:
 		burbuja.establecer_cerca(false)
+
+
+## Restaura visual y lógicamente el maniquí ya completado tras un respawn con checkpoint
+func restaurar_como_completado(textura_guardada: Texture2D = null) -> void:
+	completado = true
+	if textura_guardada != null:
+		vestido_puesto.texture = textura_guardada
+	vestido_puesto.show()
+	vestido_puesto.modulate = Color(1.0, 0.98, 0.92, 0.92)
+	if burbuja != null:
+		burbuja.desactivar()
+	if aviso_legacy != null:
+		aviso_legacy.hide()
+	if particulas_meta != null:
+		particulas_meta.emitting = false
+	if halo_maniqui != null:
+		halo_maniqui.hide()
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -55,14 +73,16 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("interactuar"):
 		completado = true
 
-		# Reflejo/copia del vestido en el maniquí como trofeo de la tienda mientras el jugador va a la puerta
+		var textura_actual: Texture2D = null
 		if vestido.has_method("obtener_textura_actual"):
-			vestido_puesto.texture = vestido.obtener_textura_actual()
+			textura_actual = vestido.obtener_textura_actual()
 		else:
 			var sprite_vestido: Sprite2D = vestido.get_node_or_null("VisualVestido/Sprite2D")
 			if sprite_vestido != null:
-				vestido_puesto.texture = sprite_vestido.texture
+				textura_actual = sprite_vestido.texture
 
+		if textura_actual != null:
+			vestido_puesto.texture = textura_actual
 		vestido_puesto.show()
 		vestido_puesto.modulate = Color(1.0, 0.98, 0.92, 0.92)
 		if burbuja != null:
@@ -74,7 +94,6 @@ func _process(delta: float) -> void:
 		if halo_maniqui != null:
 			halo_maniqui.hide()
 
-		# Pequeño rebote festivo en el maniquí vestido
 		var escala_final: Vector2 = vestido_puesto.scale
 		vestido_puesto.scale = escala_final * 1.25
 		var tw: Tween = create_tween()
@@ -83,6 +102,10 @@ func _process(delta: float) -> void:
 		tw.tween_property(vestido_puesto, "scale", escala_final, 0.35)
 
 		var integridad_final: int = vestido.integridad if "integridad" in vestido else 100
+		GestorSFX.reproducir("maniqui", -2.5)
+		var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+		EstadoPartida.registrar_meta_completada(ruta_nivel, integridad_final, textura_actual)
+
 		var hud: Node = get_tree().current_scene.get_node_or_null("HUD")
 		if hud != null and hud.has_method("anunciar_meta_completada"):
 			hud.anunciar_meta_completada(integridad_final)

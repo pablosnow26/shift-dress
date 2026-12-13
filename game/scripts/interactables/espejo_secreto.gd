@@ -47,6 +47,7 @@ func _process(_delta: float) -> void:
 
 func _activar_secreto() -> void:
 	en_animacion = true
+	GestorSFX.reproducir("espejo", -3.0)
 	var primera_vez: bool = not descubierto
 	descubierto = true
 

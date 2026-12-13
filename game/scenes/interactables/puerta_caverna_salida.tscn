@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/puerta.gd" id="1_puerta"]
+[ext_resource type="PackedScene" path="res://scenes/ui/burbuja_interaccion.tscn" id="2_burbuja"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/porton_caverna.png" id="3_porton"]
+
+[sub_resource type="Gradient" id="Grad_halo_cav"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(0.84, 0.46, 1, 0.56, 0.46, 0.86, 1, 0.2, 0.84, 0.46, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_halo_cav"]
+gradient = SubResource("Grad_halo_cav")
+width = 120
+height = 120
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Grad_dot_cav"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.84, 0.56, 1, 0.8, 0.84, 0.56, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradTex_dot_cav"]
+gradient = SubResource("Grad_dot_cav")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Grad_cav_ramp"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.94, 1, 0.95, 0.82, 0.44, 1, 0.78, 0.44, 0.22, 0.84, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_cav_ramp"]
+gradient = SubResource("Grad_cav_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_cav_sal"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(12, 44, 1)
+direction = Vector3(-1, 0, 0)
+spread = 38.0
+initial_velocity_min = 14.0
+initial_velocity_max = 32.0
+gravity = Vector3(0, -4, 0)
+scale_min = 0.22
+scale_max = 0.46
+color_ramp = SubResource("GradTex_cav_ramp")
+
+[sub_resource type="RectangleShape2D" id="Rect_cuerpo_cav"]
+size = Vector2(30, 108)
+
+[sub_resource type="RectangleShape2D" id="Rect_zona_cav"]
+size = Vector2(108, 126)
+
+[node name="PuertaSalidaCaverna" type="Node2D"]
+z_index = 2
+script = ExtResource("1_puerta")
+texto_salir = "Salir de la caverna"
+color_luz_desbloqueada = Color(0.82, 0.52, 1, 0.22)
+color_luz_abierta = Color(0.86, 0.58, 1, 0.44)
+
+[node name="UmbralPiedra" type="Polygon2D" parent="."]
+z_index = -1
+color = Color(0.32, 0.18, 0.24, 0.88)
+polygon = PackedVector2Array(-44, -42, -12, -46, -12, 46, -44, 42)
+
+[node name="RunasUmbral" type="Polygon2D" parent="."]
+z_index = -1
+color = Color(0.76, 0.44, 0.96, 0.32)
+polygon = PackedVector2Array(-38, -32, -18, -36, -18, 36, -38, 32)
+
+[node name="LuzExterior" type="Polygon2D" parent="."]
+visible = false
+z_index = -1
+color = Color(0.82, 0.52, 1, 0.22)
+polygon = PackedVector2Array(-8, -46, -84, -66, -84, 66, -8, 46)
+
+[node name="HaloPuerta" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(-16, 0)
+scale = Vector2(0.88, 1.38)
+texture = SubResource("GradTex_halo_cav")
+
+[node name="PortonSprite" type="Sprite2D" parent="."]
+position = Vector2(-6, 0)
+rotation = -1.5707964
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("3_porton")
+
+[node name="LuzEstado" type="Polygon2D" parent="."]
+position = Vector2(-16, -48)
+color = Color(0.82, 0.28, 0.28, 1)
+polygon = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+
+[node name="HojaPuerta" type="Node2D" parent="."]
+position = Vector2(8, -40)
+
+[node name="MarcoHierro" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.18, 0.14, 0.2, 0.96)
+polygon = PackedVector2Array(-18, 0, 2, 0, 2, 80, -18, 80)
+
+[node name="TablonesMina" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.4, 0.24, 0.16, 0.96)
+polygon = PackedVector2Array(-16, 3, 0, 3, 0, 77, -16, 77)
+
+[node name="BandaHierro1" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.28, 0.25, 0.34, 1)
+polygon = PackedVector2Array(-16, 16, 0, 16, 0, 22, -16, 22)
+
+[node name="BandaHierro2" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.28, 0.25, 0.34, 1)
+polygon = PackedVector2Array(-16, 56, 0, 56, 0, 62, -16, 62)
+
+[node name="SelloAmatista" type="Polygon2D" parent="HojaPuerta"]
+color = Color(0.84, 0.44, 1, 0.96)
+polygon = PackedVector2Array(-14, 34, -8, 29, -2, 34, -8, 46, -14, 40)
+
+[node name="ParticulasSalida" type="GPUParticles2D" parent="."]
+z_index = 3
+position = Vector2(-14, 0)
+emitting = false
+amount = 10
+texture = SubResource("GradTex_dot_cav")
+lifetime = 1.15
+process_material = SubResource("PartMat_cav_sal")
+
+[node name="CuerpoPuerta" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CuerpoPuerta"]
+shape = SubResource("Rect_cuerpo_cav")
+
+[node name="ZonaInteraccion" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaInteraccion"]
+position = Vector2(-34, 0)
+shape = SubResource("Rect_zona_cav")
+
+[node name="BurbujaInteraccion" parent="." instance=ExtResource("2_burbuja")]
+position = Vector2(-50, -58)
+texto_cerca = "Salir de la caverna"
+texto_lejos = "Portón"
+color_acento = Color(0.72, 0.36, 0.92, 1)
+mostrar_siempre_tutorial = false

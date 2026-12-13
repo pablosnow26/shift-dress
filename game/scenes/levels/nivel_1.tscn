@@ -1,26 +1,26 @@
 [gd_scene format=4 uid="uid://cmnohvmomjvu"]
 
 [ext_resource type="Script" uid="uid://pdp2bf5n3pn1" path="res://scripts/levels/nivel_1.gd" id="1_7h30g"]
-[ext_resource type="Texture2D" uid="uid://bsr6h54xa2nn4" path="res://assets/textures/suelo.png" id="1_xi31o"]
-[ext_resource type="Texture2D" uid="uid://bobusnhq2e3ls" path="res://assets/textures/paredes_tienda_32.png" id="2_eciuy"]
-[ext_resource type="Texture2D" uid="uid://dx14d3weay4cu" path="res://assets/textures/Probador Boutique en Tonos Cálidos.png" id="3_2lask"]
-[ext_resource type="Texture2D" uid="uid://dw506klyma3d5" path="res://assets/textures/Estante de madera con ropa doblada.png" id="4_kd3qp"]
-[ext_resource type="Texture2D" uid="uid://bruev1rdcinmf" path="res://assets/textures/Perchero Ornamental de Ropa en Pixel Art.png" id="5_320mp"]
-[ext_resource type="Texture2D" uid="uid://dylvmn2537qxb" path="res://assets/textures/mesa_exposicion.png" id="6_kd3qp"]
-[ext_resource type="Texture2D" uid="uid://c4n6e7kak8iji" path="res://assets/textures/planta_colgante.png" id="7_34yp4"]
-[ext_resource type="Texture2D" uid="uid://c446yiw11natg" path="res://assets/textures/planta_flores.png" id="8_7ce3s"]
-[ext_resource type="Texture2D" uid="uid://7u7gcwso0ng" path="res://assets/textures/planta_grande.png" id="9_yyrpj"]
-[ext_resource type="Texture2D" uid="uid://cbkbm7oj4llpt" path="res://assets/textures/planta_rosada.png" id="10_o46bk"]
-[ext_resource type="Texture2D" uid="uid://cji7jdjmb5hgl" path="res://assets/textures/banco.png" id="11_o46bk"]
-[ext_resource type="Texture2D" uid="uid://s3im3dmx3nbs" path="res://assets/textures/caja_registradora.png" id="12_50uyw"]
-[ext_resource type="Texture2D" uid="uid://cvpd6k68vk8im" path="res://assets/textures/espejo.png" id="13_fnctx"]
-[ext_resource type="Texture2D" uid="uid://dsht3rcxdvm31" path="res://assets/textures/limpieza.png" id="14_50uyw"]
-[ext_resource type="Texture2D" uid="uid://deaifany70h46" path="res://assets/textures/maniqui.png" id="15_1t0n7"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/suelo.png" id="1_xi31o"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/paredes_tienda_32.png" id="2_eciuy"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Probador Boutique en Tonos Cálidos.png" id="3_2lask"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Estante de madera con ropa doblada.png" id="4_kd3qp"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Perchero Ornamental de Ropa en Pixel Art.png" id="5_320mp"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/mesa_exposicion.png" id="6_kd3qp"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_colgante.png" id="7_34yp4"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_flores.png" id="8_7ce3s"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_grande.png" id="9_yyrpj"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_rosada.png" id="10_o46bk"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/banco.png" id="11_o46bk"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/caja_registradora.png" id="12_50uyw"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/espejo.png" id="13_fnctx"]
+[ext_resource type="Texture2D" path="res://assets/textures/comun/limpieza.png" id="14_50uyw"]
+[ext_resource type="Texture2D" path="res://assets/textures/comun/maniqui.png" id="15_1t0n7"]
 [ext_resource type="PackedScene" uid="uid://uvkfwnsup5ys" path="res://scenes/player/vestido.tscn" id="15_2n6wq"]
-[ext_resource type="Texture2D" uid="uid://dd4op4aorr36h" path="res://assets/textures/Espejo dorado ornamentado de tienda.png" id="16_3im4l"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Espejo dorado ornamentado de tienda.png" id="16_3im4l"]
 [ext_resource type="Script" uid="uid://bxqggrj8qsi22" path="res://scripts/interactables/estacion_limpieza.gd" id="16_wd4tu"]
 [ext_resource type="Script" uid="uid://cjirfu02fdmdv" path="res://scripts/interactables/maniqui.gd" id="19_nuthj"]
-[ext_resource type="Texture2D" uid="uid://dhrmwb366e6de" path="res://assets/textures/Vestido lavanda con lazo y volantes.png" id="20_ovqx1"]
+[ext_resource type="Texture2D" path="res://assets/textures/jugador/Vestido lavanda con lazo y volantes.png" id="20_ovqx1"]
 [ext_resource type="Script" uid="uid://ctdkllnys64g3" path="res://scripts/ui/hud.gd" id="29_byh8v"]
 [ext_resource type="Shader" uid="uid://ckgrkqkra3xnj" path="res://assets/shaders/contorno_vestido.gdshader" id="30_shader"]
 [ext_resource type="PackedScene" path="res://scenes/ui/burbuja_interaccion.tscn" id="31_burbuja"]
@@ -442,16 +442,6 @@ position = Vector2(530.5287, 108.8138)
 scale = Vector2(0.12485904, 0.1640361)
 shape = SubResource("RectangleShape2D_4jyoo")
 
-[node name="Sprite2D5" type="Sprite2D" parent="EstanteriaHorizontal" unique_id=1107693003]
-position = Vector2(46.74999, 114.25001)
-scale = Vector2(0.121476874, 0.16290869)
-texture = ExtResource("4_kd3qp")
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="EstanteriaHorizontal" unique_id=136265501]
-position = Vector2(46.291504, 106.62691)
-scale = Vector2(0.121476874, 0.16290869)
-shape = SubResource("RectangleShape2D_4jyoo")
-
 [node name="PercheroVertical" type="StaticBody2D" parent="." unique_id=749749446]
 
 [node name="Sprite2D" type="Sprite2D" parent="PercheroVertical" unique_id=2120621350]
@@ -689,9 +679,6 @@ mostrar_siempre_tutorial = false
 
 [node name="Charco1" parent="Charcos" unique_id=1498049008 instance=ExtResource("32_charco")]
 position = Vector2(272, 296)
-
-[node name="Charco2" parent="Charcos" unique_id=340460592 instance=ExtResource("32_charco")]
-position = Vector2(667, 245)
 
 [node name="Charco3" parent="Charcos" unique_id=1321663250 instance=ExtResource("32_charco")]
 position = Vector2(467, 589)
