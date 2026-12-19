@@ -15,8 +15,10 @@ signal salida_completada()
 @export var texto_salir: String = "Salir de la tienda"
 @export var color_luz_desbloqueada: Color = Color(1.0, 0.95, 0.72, 0.16)
 @export var color_luz_abierta: Color = Color(1.0, 0.96, 0.78, 0.38)
+@export var apertura_deslizante: bool = false
 
 @onready var hoja_puerta: Node2D = $HojaPuerta
+@onready var hoja_puerta_2: Node2D = get_node_or_null("HojaPuerta2")
 @onready var halo_puerta: Sprite2D = get_node_or_null("HaloPuerta")
 @onready var luz_exterior: Polygon2D = get_node_or_null("LuzExterior")
 @onready var luz_estado: Polygon2D = get_node_or_null("LuzEstado")
@@ -76,6 +78,8 @@ func desbloquear() -> void:
 func _actualizar_estado_bloqueo(con_animacion: bool) -> void:
 	if desbloqueada:
 		hoja_puerta.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		if hoja_puerta_2 != null:
+			hoja_puerta_2.modulate = Color(1.0, 1.0, 1.0, 1.0)
 		if halo_puerta != null:
 			halo_puerta.show()
 		if luz_exterior != null:
@@ -97,6 +101,8 @@ func _actualizar_estado_bloqueo(con_animacion: bool) -> void:
 			tw.tween_property(hoja_puerta, "scale", Vector2.ONE, 0.25)
 	else:
 		hoja_puerta.modulate = Color(0.72, 0.66, 0.68, 0.95)
+		if hoja_puerta_2 != null:
+			hoja_puerta_2.modulate = Color(0.72, 0.66, 0.68, 0.95)
 		if halo_puerta != null:
 			halo_puerta.hide()
 		if luz_exterior != null:
@@ -150,12 +156,17 @@ func abrir_y_salir(vestido: Node2D) -> void:
 	if particulas_salida != null:
 		particulas_salida.emitting = false
 
-	# 1. Animación de apertura de la hoja de la puerta hacia el exterior + entrada de luz cálida
+	# 1. Animación de apertura: abatible (boutique) o doble compuerta deslizante (cavernas cenital)
 	var tw_puerta: Tween = create_tween()
 	tw_puerta.set_parallel(true)
 	tw_puerta.set_trans(Tween.TRANS_BACK)
 	tw_puerta.set_ease(Tween.EASE_OUT)
-	tw_puerta.tween_property(hoja_puerta, "rotation", -1.25, 0.35)
+	if apertura_deslizante:
+		tw_puerta.tween_property(hoja_puerta, "position:y", hoja_puerta.position.y - 44.0, 0.42)
+		if hoja_puerta_2 != null:
+			tw_puerta.tween_property(hoja_puerta_2, "position:y", hoja_puerta_2.position.y + 44.0, 0.42)
+	else:
+		tw_puerta.tween_property(hoja_puerta, "rotation", -1.25, 0.35)
 	if luz_exterior != null:
 		tw_puerta.tween_property(luz_exterior, "color", color_luz_abierta, 0.35)
 

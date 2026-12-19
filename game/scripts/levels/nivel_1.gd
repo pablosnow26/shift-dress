@@ -1,5 +1,7 @@
 extends Node2D
 
+const SHADER_IRIS: Shader = preload("res://assets/shaders/transicion_iris.gdshader")
+
 @onready var vestido: Node2D = $Vestido
 @onready var spawn: Marker2D = $Probador/Spawn
 @onready var camara: Camera2D = $Camera2D
@@ -10,12 +12,18 @@ extends Node2D
 
 
 func _ready() -> void:
+	GestorMusica.reproducir("boutique", -11.0, 0.90)
+	PulidoVisualEscena.aplicar(self, "boutique")
 	vestido.global_position = spawn.global_position
 
 	# Cámara cenital completa para ver toda la boutique de un vistazo
 	if camara != null:
 		camara.global_position = Vector2(640.0, 360.0)
 		camara.zoom = Vector2(0.95, 0.95)
+
+	if EstadoPartida.pendiente_iris_entrada:
+		EstadoPartida.pendiente_iris_entrada = false
+		_reproducir_apertura_iris_probador()
 
 	if puerta_salida != null:
 		if destino_salida_camara != null:
@@ -61,3 +69,32 @@ func _on_salida_completada() -> void:
 	if hud != null and hud.has_method("mostrar_victoria"):
 		hud.mostrar_victoria()
 	get_tree().paused = true
+
+
+func _reproducir_apertura_iris_probador() -> void:
+	# Continuidad directa desde el mismo tono negro-obsidiana del Prólogo,
+	# encuadrando suavemente el Probador y abriendo plano general de la Boutique sin cortes.
+	var capa := CanvasLayer.new()
+	capa.layer = 20
+	add_child(capa)
+
+	var velo := ColorRect.new()
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.color = Color(0.025, 0.015, 0.040, 1.0)
+	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa.add_child(velo)
+
+	if camara != null:
+		camara.global_position = Vector2(455.0, 265.0)
+		camara.zoom = Vector2(1.16, 1.16)
+
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(velo, "color:a", 0.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if camara != null:
+		tw.tween_property(camara, "global_position", Vector2(640.0, 360.0), 1.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(camara, "zoom", Vector2(0.95, 0.95), 1.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(capa):
+			capa.queue_free()
+	)

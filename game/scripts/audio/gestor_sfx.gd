@@ -24,8 +24,28 @@ const RUTAS_SFX: Dictionary = {
 	"ascensor_bajada": "res://assets/audio/sfx/sfx_ascensor_bajada.wav",
 	"ascensor_campana": "res://assets/audio/sfx/sfx_ascensor_campana.wav",
 	"pincho": "res://assets/audio/sfx/sfx_pincho.wav",
+	"fuego": "res://assets/audio/sfx/sfx_fuego.wav",
+	"apagar_fuego": "res://assets/audio/sfx/sfx_apagar_fuego.wav",
 	"victoria": "res://assets/audio/sfx/sfx_victoria.wav",
-	"boton": "res://assets/audio/sfx/sfx_boton.wav"
+	"boton": "res://assets/audio/sfx/sfx_boton.wav",
+	"pergamino_abrir": "res://assets/audio/sfx/sfx_pergamino_abrir.wav",
+	"pergamino_cerrar": "res://assets/audio/sfx/sfx_pergamino_cerrar.wav",
+	"cristal_activar": "res://assets/audio/sfx/sfx_cristal_activar.wav",
+	"cristal_error": "res://assets/audio/sfx/sfx_cristal_error.wav",
+	"reja_magica": "res://assets/audio/sfx/sfx_reja_magica.wav",
+	"cofre_abrir": "res://assets/audio/sfx/sfx_cofre_abrir.wav",
+	"invisibilidad_fin": "res://assets/audio/sfx/sfx_invisibilidad_fin.wav",
+	"lava": "res://assets/audio/sfx/sfx_lava.wav",
+	"puerta_bloqueada": "res://assets/audio/sfx/sfx_puerta_bloqueada.wav",
+	"golem_alerta": "res://assets/audio/sfx/sfx_golem_alerta.wav",
+	"vestido_derrota": "res://assets/audio/sfx/sfx_vestido_derrota.wav",
+	"aplausos_final": "res://assets/audio/sfx/sfx_aplausos_final.wav",
+	"lavadora_puerta": "res://assets/audio/sfx/sfx_lavadora_puerta.wav",
+	"lavadora_centrifugado": "res://assets/audio/sfx/sfx_lavadora_centrifugado.wav",
+	"lavadora_ding": "res://assets/audio/sfx/sfx_lavadora_ding.wav",
+	"secreto_caverna": "res://assets/audio/sfx/sfx_secreto_caverna.wav",
+	"melodia_geoda": "res://assets/audio/sfx/sfx_melodia_geoda.wav",
+	"crescendo_gala_3d": "res://assets/audio/sfx/sfx_crescendo_gala_3d.wav"
 }
 
 const POOL_SIZE: int = 10

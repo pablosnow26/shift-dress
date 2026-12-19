@@ -44,6 +44,9 @@ func _on_body_entered(body: Node2D) -> void:
 	body.recibir_dano(dano)
 	GestorSFX.reproducir("charco", -3.0, randf_range(0.92, 1.08))
 	_animar_chapoteo()
+	for enemigo in get_tree().get_nodes_in_group("enemigos"):
+		if enemigo.has_method("alertar_por_evento"):
+			enemigo.alertar_por_evento(global_position, 340.0)
 
 
 ## Pequeño efecto elástico sobre el charco al pisarlo

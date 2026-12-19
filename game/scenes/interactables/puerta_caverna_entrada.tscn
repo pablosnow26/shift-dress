@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/puerta_entrada.gd" id="1_ent"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/pasaje_caverna_entrada.png" id="2_marco"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/reja_mina_norte.png" id="3_reja_n"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/reja_mina_sur.png" id="4_reja_s"]
+
+[node name="PuertaEntradaCaverna" type="Node2D"]
+z_index = 2
+script = ExtResource("1_ent")
+apertura_deslizante = true
+color_luz_entrada = Color(1, 0.84, 0.48, 0.32)
+
+[node name="LuzExterior" type="Polygon2D" parent="."]
+visible = false
+z_index = -1
+color = Color(1, 0.84, 0.48, 0.32)
+polygon = PackedVector2Array(14, -44, 92, -64, 92, 64, 14, 44)
+
+[node name="MarcoPasaje" type="Sprite2D" parent="."]
+position = Vector2(6, 0)
+scale = Vector2(0.5, 0.5)
+flip_h = true
+texture = ExtResource("2_marco")
+
+[node name="HojaPuerta" type="Node2D" parent="."]
+z_index = 1
+position = Vector2(-2, -21)
+
+[node name="SpriteRejaNorte" type="Sprite2D" parent="HojaPuerta"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_reja_n")
+
+[node name="HojaPuerta2" type="Node2D" parent="."]
+z_index = 1
+position = Vector2(-2, 21)
+
+[node name="SpriteRejaSur" type="Sprite2D" parent="HojaPuerta2"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_reja_s")

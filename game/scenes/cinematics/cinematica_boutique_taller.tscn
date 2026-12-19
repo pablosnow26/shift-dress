@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cinematics/cinematica_boutique_taller.gd" id="1_taller"]
+
+[node name="CinematicaBoutiqueTaller" type="Node2D"]
+script = ExtResource("1_taller")
+escena_destino = "res://scenes/levels/nivel_2.tscn"

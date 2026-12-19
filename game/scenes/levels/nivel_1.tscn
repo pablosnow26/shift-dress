@@ -127,10 +127,10 @@ size = Vector2(24, 188)
 size = Vector2(145, 70)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sdhfp"]
-size = Vector2(46, 17)
+size = Vector2(18, 17)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ycj30"]
-size = Vector2(37, 17)
+size = Vector2(16, 17)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rceul"]
 size = Vector2(30, 22.5)
@@ -365,11 +365,11 @@ position = Vector2(-44.5, -115)
 shape = SubResource("RectangleShape2D_oeq8l")
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="Probador/StaticBody2D" unique_id=1233356329]
-position = Vector2(-95, 28.5)
+position = Vector2(-109, 28.5)
 shape = SubResource("RectangleShape2D_sdhfp")
 
 [node name="CollisionShape2D5" type="CollisionShape2D" parent="Probador/StaticBody2D" unique_id=1378494856]
-position = Vector2(7.5, 28.5)
+position = Vector2(18, 28.5)
 shape = SubResource("RectangleShape2D_ycj30")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Probador/StaticBody2D" unique_id=1274831949]
@@ -695,7 +695,7 @@ position = Vector2(1248, 505)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=327007898]
 script = ExtResource("29_byh8v")
 numero_nivel = 1
-escena_siguiente_nivel = "res://scenes/levels/nivel_2.tscn"
+escena_siguiente_nivel = "res://scenes/cinematics/cinematica_boutique_taller.tscn"
 
 [node name="PanelIntegridad" type="PanelContainer" parent="HUD" unique_id=1926766313]
 offset_left = 16.0

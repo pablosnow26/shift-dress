@@ -24,7 +24,7 @@ extends Node2D
 @onready var puerta_salida: Node2D = get_node_or_null("PuertaSalida")
 @onready var destino_salida_camara: Marker2D = get_node_or_null("DestinoSalidaCamara")
 @onready var region_navegacion: NavigationRegion2D = get_node_or_null("NavigationRegion2D")
-@onready var enemigo: EnemigoTaser = get_node_or_null("EnemigoTaser")
+@onready var enemigo: Node = get_node_or_null("EnemigoTaser") if has_node("EnemigoTaser") else get_node_or_null("EnemigoGuardian")
 @onready var punto_a: Marker2D = get_node_or_null("PuntoA")
 @onready var punto_b: Marker2D = get_node_or_null("PuntoB")
 
@@ -33,12 +33,14 @@ var _tiempo_luz: float = 0.0
 
 
 func _ready() -> void:
+	GestorMusica.reproducir("caverna", -10.5, 0.95)
 	_poblar_tilemaps_caverna_si_vacios()
 	_construir_transicion_bordes_roca()
 	_construir_iluminacion_y_polvo_caverna()
+	_construir_secreto_geoda_purpura()
 
 	if puerta_entrada != null:
-		puerta_entrada.modulate = Color(0.72, 0.56, 0.68, 1.0)
+		puerta_entrada.modulate = Color(0.96, 0.94, 0.98, 1.0)
 
 	if puerta_salida != null and destino_salida_camara != null:
 		puerta_salida.destino_camara = destino_salida_camara
@@ -59,6 +61,7 @@ func _ready() -> void:
 
 	# 2. Hornear malla de navegación alrededor de geodas, pilares y barriles
 	_configurar_navegacion_caverna()
+	PulidoVisualEscena.aplicar(self, "caverna")
 
 	if enemigo != null:
 		if punto_a != null:
@@ -243,6 +246,19 @@ func _crear_luz_dinamica(pos: Vector2, col: Color, diametro: float, alpha_base: 
 	})
 
 
+## Añade el Easter Egg secreto de las Cavernas sobre la geoda amatista noroeste (La Púrpura Eterna)
+func _construir_secreto_geoda_purpura() -> void:
+	if get_node_or_null("GeodaSecreta") != null:
+		return
+	var spr_geoda: Sprite2D = get_node_or_null("MobiliarioCaverna/SpriteGeodaOeste") as Sprite2D
+	var pos_geoda: Vector2 = spr_geoda.global_position if spr_geoda != null else Vector2(320.0, 220.0)
+	var secreta := GeodaSecreta.new()
+	secreta.name = "GeodaSecreta"
+	secreta.position = pos_geoda
+	secreta.sprite_geoda = spr_geoda
+	add_child(secreta)
+
+
 ## Genera el polígono navegable de la caverna recortando geodas, pilares y barriles
 func _configurar_navegacion_caverna() -> void:
 	if region_navegacion == null:
@@ -266,6 +282,11 @@ func _configurar_navegacion_caverna() -> void:
 	NavigationServer2D.parse_source_geometry_data(nav_poly, datos_geo, self)
 	NavigationServer2D.bake_from_source_geometry_data(nav_poly, datos_geo)
 	region_navegacion.navigation_polygon = nav_poly
+
+	var visor := VisorNavMeshIA.new()
+	visor.name = "VisorNavMeshIA"
+	visor.configurar(region_navegacion)
+	add_child(visor)
 
 
 ## Entrada fluida desde la galería del montacargas en la pared izquierda

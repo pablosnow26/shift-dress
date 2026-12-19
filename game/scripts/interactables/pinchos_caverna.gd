@@ -82,6 +82,9 @@ func _on_body_entered(body: Node2D) -> void:
 	_en_cooldown = true
 	GestorSFX.reproducir("pincho", -2.5, randf_range(0.92, 1.10))
 	body.recibir_dano(dano)
+	for enemigo in get_tree().get_nodes_in_group("enemigos"):
+		if enemigo.has_method("alertar_por_evento"):
+			enemigo.alertar_por_evento(global_position, 340.0)
 
 	# Pequeño retroceso seguro para que el pincho se sienta afilado sin atravesar paredes
 	if body is CharacterBody2D and empuje_rebote > 0.0:

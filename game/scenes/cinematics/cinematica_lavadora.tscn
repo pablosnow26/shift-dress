@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cinematics/cinematica_lavadora.gd" id="1_lav"]
+
+[node name="CinematicaLavadora" type="CanvasLayer"]
+layer = 40
+process_mode = 3
+script = ExtResource("1_lav")

@@ -2,6 +2,7 @@ class_name Vestido
 extends CharacterBody2D
 
 signal integridad_cambiada(nueva_integridad: int)
+signal estado_fuego_cambiado(ardiendo: bool)
 signal vestido_destrozado()
 signal salio_del_probador()
 signal entrada_nivel_completada()
@@ -53,12 +54,19 @@ var pivote_actual: Marker2D = null
 var sentido_giro: float = 1.0
 var integridad: int = 100
 var puede_moverse: bool = true
+var en_llamas: bool = false
+var velocidad_real_estimada: Vector2 = Vector2.ZERO
 
 var _posicion_inicio: Vector2 = Vector2.ZERO
+var _pos_frame_anterior: Vector2 = Vector2.ZERO
 var _posicion_inicio_registrada: bool = false
 var _en_probador: bool = true
 var _recordatorio_pivote_timer: float = 0.0
 var _cooldown_sfx_tela: float = 0.0
+var _timer_quemadura: float = 0.0
+var _particulas_fuego: GPUParticles2D = null
+var _particulas_vapor: GPUParticles2D = null
+var _halo_fuego: Sprite2D = null
 
 var _tiempo_anim: float = 0.0
 var _en_movimiento: bool = false
@@ -80,10 +88,13 @@ func _ready() -> void:
 	var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
 	integridad = EstadoPartida.obtener_integridad_inicial(ruta_nivel)
 	puede_moverse = true
+	en_llamas = false
 	_en_probador = iniciar_en_probador
+	_pos_frame_anterior = global_position
 	_reiniciar_estado_shader()
 	actualizar_textura()
 	integridad_cambiada.emit(integridad)
+	estado_fuego_cambiado.emit(false)
 	call_deferred("_registrar_posicion_inicio")
 
 
@@ -191,10 +202,26 @@ func reaparecer_en_inicio(pos_destino: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if delta > 0.0001:
+		var vel_inst: Vector2 = (global_position - _pos_frame_anterior) / delta
+		velocidad_real_estimada = velocidad_real_estimada.lerp(vel_inst, minf(1.0, delta * 10.0))
+	_pos_frame_anterior = global_position
+
 	if _recordatorio_pivote_timer > 0.0:
 		_recordatorio_pivote_timer = maxf(0.0, _recordatorio_pivote_timer - delta)
 	if _cooldown_sfx_tela > 0.0:
 		_cooldown_sfx_tela = maxf(0.0, _cooldown_sfx_tela - delta)
+
+	# Daño progresivo por quemadura de lava hasta apagarse en el barreño
+	if en_llamas and integridad > 0 and puede_moverse:
+		_timer_quemadura += delta
+		if _halo_fuego != null:
+			var pulso_f: float = 0.88 + 0.20 * (0.5 + 0.5 * sin(_tiempo_anim * 16.0))
+			_halo_fuego.scale = Vector2(pulso_f, pulso_f * 1.15)
+		if _timer_quemadura >= 1.85:
+			_timer_quemadura = 0.0
+			GestorSFX.reproducir("fuego", -7.5, randf_range(0.95, 1.15))
+			recibir_dano(5, true)
 
 	if _posicion_inicio_registrada and _en_probador:
 		if global_position.distance_to(_posicion_inicio) > radio_tutorial_probador:
@@ -274,21 +301,164 @@ func rotar_sobre_pivote(pivote: Marker2D, angulo: float) -> bool:
 	return false
 
 
-func recibir_dano(cantidad: int) -> void:
+func recibir_dano(cantidad: int, es_fuego: bool = false) -> void:
 	if cantidad <= 0 or integridad <= 0:
 		return
 
 	integridad = max(0, integridad - cantidad)
 	actualizar_textura()
 	integridad_cambiada.emit(integridad)
-	_efecto_dano()
+	if es_fuego:
+		_efecto_dano_fuego()
+	else:
+		_efecto_dano()
 
 	if integridad == 0:
 		puede_moverse = false
+		en_llamas = false
+		estado_fuego_cambiado.emit(false)
 		var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
 		EstadoPartida.registrar_muerte(ruta_nivel)
+		GestorSFX.reproducir("vestido_derrota", -2.5)
 		vestido_destrozado.emit()
 		get_tree().call_deferred("reload_current_scene")
+
+
+## Prende fuego al vestido (mecánica de lava): daño progresivo hasta meterse en el barreño
+func aplicar_quemadura(dano_inicial: int = 10) -> void:
+	if integridad <= 0:
+		return
+	_asegurar_efectos_fuego()
+	var recien_prendido: bool = not en_llamas
+	en_llamas = true
+	_timer_quemadura = 0.0
+	if _particulas_fuego != null:
+		_particulas_fuego.emitting = true
+	if _halo_fuego != null:
+		_halo_fuego.show()
+	GestorSFX.reproducir("fuego", -2.5, randf_range(0.92, 1.08))
+	if recien_prendido:
+		estado_fuego_cambiado.emit(true)
+	if dano_inicial > 0:
+		recibir_dano(dano_inicial, true)
+
+
+## Apaga el fuego del vestido (solo en el barreño de agua, nunca con las pócimas)
+func apagar_fuego() -> void:
+	if not en_llamas:
+		return
+	en_llamas = false
+	_timer_quemadura = 0.0
+	if _particulas_fuego != null:
+		_particulas_fuego.emitting = false
+	if _halo_fuego != null:
+		_halo_fuego.hide()
+	if _particulas_vapor != null:
+		_particulas_vapor.restart()
+	GestorSFX.reproducir("apagar_fuego", -2.0)
+	_disparar_flash(Color(0.75, 0.96, 1.0, 1.0), 0.85, 0.36)
+	_disparar_rebote(Vector2(1.18, 1.18), 0.24)
+	estado_fuego_cambiado.emit(false)
+
+
+func _asegurar_efectos_fuego() -> void:
+	if _particulas_fuego != null:
+		return
+	var g_dot := Gradient.new()
+	g_dot.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
+	g_dot.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.78), Color(1, 1, 1, 0)])
+	var tex_dot := GradientTexture2D.new()
+	tex_dot.gradient = g_dot
+	tex_dot.width = 16
+	tex_dot.height = 16
+	tex_dot.fill = GradientTexture2D.FILL_RADIAL
+	tex_dot.fill_from = Vector2(0.5, 0.5)
+	tex_dot.fill_to = Vector2(0.5, 0.0)
+
+	# Halo cálido naranja-rojo parpadeante
+	var g_halo := Gradient.new()
+	g_halo.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g_halo.colors = PackedColorArray([Color(1.0, 0.56, 0.12, 0.58), Color(1.0, 0.24, 0.06, 0.22), Color(1.0, 0.24, 0.06, 0.0)])
+	var tex_halo := GradientTexture2D.new()
+	tex_halo.gradient = g_halo
+	tex_halo.width = 96
+	tex_halo.height = 96
+	tex_halo.fill = GradientTexture2D.FILL_RADIAL
+	tex_halo.fill_from = Vector2(0.5, 0.5)
+	tex_halo.fill_to = Vector2(0.5, 0.0)
+	_halo_fuego = Sprite2D.new()
+	_halo_fuego.texture = tex_halo
+	_halo_fuego.z_index = 2
+	_halo_fuego.visible = false
+	var mat_add := CanvasItemMaterial.new()
+	mat_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_halo_fuego.material = mat_add
+	add_child(_halo_fuego)
+
+	# Partículas de llamas y brasas ascendentes
+	_particulas_fuego = GPUParticles2D.new()
+	_particulas_fuego.z_index = 4
+	_particulas_fuego.emitting = false
+	_particulas_fuego.amount = 22
+	_particulas_fuego.lifetime = 0.48
+	_particulas_fuego.texture = tex_dot
+	var mat_f := ParticleProcessMaterial.new()
+	mat_f.particle_flag_disable_z = true
+	mat_f.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	mat_f.emission_sphere_radius = 16.0
+	mat_f.direction = Vector3(0.0, -1.0, 0.0)
+	mat_f.spread = 35.0
+	mat_f.initial_velocity_min = 32.0
+	mat_f.initial_velocity_max = 72.0
+	mat_f.gravity = Vector3(0.0, -25.0, 0.0)
+	mat_f.scale_min = 0.35
+	mat_f.scale_max = 0.75
+	var grad_f := Gradient.new()
+	grad_f.offsets = PackedFloat32Array([0.0, 0.38, 0.78, 1.0])
+	grad_f.colors = PackedColorArray([
+		Color(1.0, 0.96, 0.52, 0.96),
+		Color(1.0, 0.48, 0.10, 0.90),
+		Color(0.84, 0.18, 0.08, 0.55),
+		Color(0.22, 0.16, 0.18, 0.0)
+	])
+	var gt_f := GradientTexture1D.new()
+	gt_f.gradient = grad_f
+	mat_f.color_ramp = gt_f
+	_particulas_fuego.process_material = mat_f
+	add_child(_particulas_fuego)
+
+	# Nube de vapor blanco al apagar el fuego en el barreño
+	_particulas_vapor = GPUParticles2D.new()
+	_particulas_vapor.z_index = 5
+	_particulas_vapor.emitting = false
+	_particulas_vapor.one_shot = true
+	_particulas_vapor.explosiveness = 0.85
+	_particulas_vapor.amount = 24
+	_particulas_vapor.lifetime = 0.65
+	_particulas_vapor.texture = tex_dot
+	var mat_v := ParticleProcessMaterial.new()
+	mat_v.particle_flag_disable_z = true
+	mat_v.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	mat_v.emission_sphere_radius = 18.0
+	mat_v.direction = Vector3(0.0, -1.0, 0.0)
+	mat_v.spread = 180.0
+	mat_v.initial_velocity_min = 28.0
+	mat_v.initial_velocity_max = 78.0
+	mat_v.gravity = Vector3(0.0, -18.0, 0.0)
+	mat_v.scale_min = 0.45
+	mat_v.scale_max = 1.05
+	var grad_v := Gradient.new()
+	grad_v.colors = PackedColorArray([Color(0.95, 0.99, 1.0, 0.88), Color(0.80, 0.92, 1.0, 0.0)])
+	var gt_v := GradientTexture1D.new()
+	gt_v.gradient = grad_v
+	mat_v.color_ramp = gt_v
+	_particulas_vapor.process_material = mat_v
+	add_child(_particulas_vapor)
+
+
+func _efecto_dano_fuego() -> void:
+	_disparar_flash(Color(1.0, 0.44, 0.10, 1.0), 0.78, 0.24)
+	_disparar_rebote(Vector2(1.12, 0.90), 0.18)
 
 
 func limpiar(cantidad: int) -> void:

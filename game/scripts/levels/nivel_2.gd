@@ -21,6 +21,7 @@ extends Node2D
 
 
 func _ready() -> void:
+	GestorMusica.reproducir("boutique", -10.5, 0.85)
 	if puerta_salida != null and destino_salida_camara != null:
 		puerta_salida.destino_camara = destino_salida_camara
 
@@ -41,6 +42,7 @@ func _ready() -> void:
 
 	# 2. Hornear malla de navegación de la tienda tras colocar todos los elementos
 	_configurar_navegacion_tienda()
+	PulidoVisualEscena.aplicar(self, "taller")
 
 	if enemigo != null:
 		if punto_a != null:
@@ -156,6 +158,11 @@ func _configurar_navegacion_tienda() -> void:
 	NavigationServer2D.parse_source_geometry_data(nav_poly, datos_geometria, self)
 	NavigationServer2D.bake_from_source_geometry_data(nav_poly, datos_geometria)
 	region_navegacion.navigation_polygon = nav_poly
+
+	var visor := VisorNavMeshIA.new()
+	visor.name = "VisorNavMeshIA"
+	visor.configurar(region_navegacion)
+	add_child(visor)
 
 
 func _on_meta_completada(_integridad_final: int) -> void:

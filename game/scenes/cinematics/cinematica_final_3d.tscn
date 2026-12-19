@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cinematics/cinematica_final_3d.gd" id="1_final_3d"]
+
+[node name="CinematicaFinal3D" type="Node3D"]
+script = ExtResource("1_final_3d")

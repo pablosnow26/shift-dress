@@ -50,6 +50,7 @@ var _transicion_en_curso: bool = false
 
 func _ready() -> void:
 	get_tree().paused = false
+	GestorMusica.reproducir("cine_ascensor", -11.0, 1.15)
 	_construir_diorama_vertical()
 	_construir_jaula_y_vestido()
 	_construir_particulas()
@@ -803,8 +804,11 @@ func _crear_textura_radial(tam: int, color: Color) -> GradientTexture2D:
 
 func _aplicar_fuente(lbl: Label, tam: int, negrita: bool, color: Color) -> void:
 	var sf := SystemFont.new()
-	sf.font_names = PackedStringArray(["Trebuchet MS", "Segoe UI", "Verdana"])
+	sf.font_names = PackedStringArray(["Segoe UI Semibold", "Trebuchet MS", "Segoe UI", "Verdana"])
 	sf.font_weight = 800 if negrita else 500
+	sf.oversampling = 0.0
+	sf.hinting = TextServer.HINTING_LIGHT
+	sf.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
 	lbl.add_theme_font_override("font", sf)
 	lbl.add_theme_font_size_override("font_size", tam)
 	lbl.add_theme_color_override("font_color", color)

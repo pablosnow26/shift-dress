@@ -11,6 +11,7 @@ signal estado_alerta_cambiado(nivel_alerta: int)
 
 enum Estado {
 	PATRULLA,
+	INVESTIGANDO,
 	PERSECUCION,
 	CARGANDO,
 	DESCARGANDO,
@@ -70,6 +71,10 @@ var _tiempo_enfriamiento: float = 0.0
 var _tiempo_carga: float = 0.0
 var _tiempo_anim: float = 0.0
 var _en_descarga: bool = false
+var _puntos_investigacion: Array[Vector2] = []
+var _pausa_investigacion: float = 0.0
+var _objetivo_debug: Vector2 = Vector2.ZERO
+var _ruta_nav_debug: PackedVector2Array = PackedVector2Array()
 
 var _estilo_cartel_npc: StyleBoxFlat = null
 var _hud_ref: Node = null
@@ -218,6 +223,12 @@ func _physics_process(delta: float) -> void:
 			else:
 				_procesar_patrulla(delta)
 
+		Estado.INVESTIGANDO:
+			if ve_al_vestido:
+				_iniciar_persecucion()
+			else:
+				_procesar_investigacion(delta)
+
 		Estado.PERSECUCION:
 			if vestido == null or not is_instance_valid(vestido) or vestido.integridad <= 0 or not vestido.puede_moverse:
 				_cambiar_a_regreso()
@@ -236,9 +247,9 @@ func _physics_process(delta: float) -> void:
 				if dist <= distancia_taser and _tiempo_enfriamiento <= 0.0 and _tiene_linea_directa(vestido.global_position):
 					_iniciar_carga_taser()
 				elif _tiempo_sin_ver >= tiempo_memoria_persecucion:
-					_cambiar_a_regreso()
+					_iniciar_investigacion(_ultima_posicion_vista)
 				else:
-					var destino_caza: Vector2 = vestido.global_position if ve_al_vestido else _ultima_posicion_vista
+					var destino_caza: Vector2 = _calcular_punto_intercepcion() if ve_al_vestido else _ultima_posicion_vista
 					_mover_hacia(destino_caza, velocidad_persecucion, delta)
 
 		Estado.CARGANDO:
@@ -504,21 +515,101 @@ func _cambiar_a_regreso() -> void:
 	_notificar_alerta_hud(1 if _tiempo_enfriamiento > 0.0 else 0, "🔦 Segurata: Recargando..." if _tiempo_enfriamiento > 0.0 else "🔦 Segurata: Patrullando")
 
 
+func alertar_por_evento(pos_evento: Vector2, radio_oido: float = 360.0) -> void:
+	if _en_descarga or estado_actual == Estado.PERSECUCION or estado_actual == Estado.CARGANDO or estado_actual == Estado.DESCARGANDO:
+		return
+	if global_position.distance_to(pos_evento) > radio_oido:
+		return
+	_iniciar_investigacion(pos_evento)
+
+
+func _iniciar_investigacion(centro: Vector2) -> void:
+	estado_actual = Estado.INVESTIGANDO
+	_pausa_investigacion = 0.0
+	_puntos_investigacion.clear()
+	_puntos_investigacion.append(_ajustar_a_navmesh(centro))
+	for ang_deg in [-55.0, 65.0]:
+		var dir_flanco: Vector2 = _direccion_mirada.rotated(deg_to_rad(ang_deg))
+		_puntos_investigacion.append(_ajustar_a_navmesh(centro + dir_flanco * 100.0))
+	_actualizar_cartel_npc("?", Color(0.90, 0.62, 0.14, 0.96), true)
+	_notificar_alerta_hud(1, "🔦 Segurata: Investigando ruido...")
+
+
+func _procesar_investigacion(delta: float) -> void:
+	if _puntos_investigacion.is_empty():
+		_cambiar_a_regreso()
+		return
+	if _pausa_investigacion > 0.0:
+		_pausa_investigacion -= delta
+		velocity = Vector2.ZERO
+		_direccion_mirada = _direccion_mirada.rotated(sin(_tiempo_anim * 5.2) * delta * 3.0).normalized()
+		return
+	var objetivo: Vector2 = _puntos_investigacion[0]
+	if global_position.distance_to(objetivo) <= 22.0:
+		_puntos_investigacion.remove_at(0)
+		_pausa_investigacion = 0.78
+		velocity = Vector2.ZERO
+		return
+	_mover_hacia(objetivo, velocidad_regreso * 1.08, delta)
+
+
+func _calcular_punto_intercepcion() -> Vector2:
+	if vestido == null or not is_instance_valid(vestido):
+		return _ultima_posicion_vista
+	var dist: float = global_position.distance_to(vestido.global_position)
+	if dist < 95.0:
+		return vestido.global_position
+	var vel_v: Vector2 = vestido.velocidad_real_estimada if "velocidad_real_estimada" in vestido else Vector2.ZERO
+	var t_adelanto: float = clampf(dist / maxf(80.0, velocidad_persecucion) * 0.45, 0.0, 0.55)
+	return _ajustar_a_navmesh(vestido.global_position + vel_v * t_adelanto)
+
+
+func _ajustar_a_navmesh(punto: Vector2) -> Vector2:
+	if nav_agent != null:
+		var mapa_nav: RID = nav_agent.get_navigation_map()
+		if mapa_nav.is_valid() and NavigationServer2D.map_get_iteration_id(mapa_nav) > 0:
+			return NavigationServer2D.map_get_closest_point(mapa_nav, punto)
+	return punto
+
+
+func obtener_ruta_nav_debug() -> PackedVector2Array:
+	return _ruta_nav_debug
+
+
+func obtener_objetivo_debug() -> Vector2:
+	return _objetivo_debug
+
+
+func obtener_etiqueta_estado_debug() -> String:
+	match estado_actual:
+		Estado.PATRULLA: return "IA: CIRCUITO (NavMesh)"
+		Estado.INVESTIGANDO: return "IA: INVESTIGANDO (A*)"
+		Estado.PERSECUCION: return "IA: INTERCEPTANDO (A*)"
+		Estado.CARGANDO: return "IA: CARGANDO TASER"
+		Estado.DESCARGANDO: return "IA: DESCARGA"
+		Estado.REGRESANDO: return "IA: REGRESANDO (A*)"
+	return "IA"
+
+
 func _mover_hacia(destino: Vector2, velocidad: float, delta: float) -> void:
 	var dir_deseada: Vector2 = (destino - global_position)
 	if dir_deseada.length_squared() < 4.0:
 		velocity = Vector2.ZERO
 		return
 
-	var punto_guia: Vector2 = destino
-	if not _tiene_pasillo_despejado(destino) and nav_agent != null:
+	var destino_nav: Vector2 = _ajustar_a_navmesh(destino)
+	_objetivo_debug = destino_nav
+	var punto_guia: Vector2 = destino_nav
+
+	if nav_agent != null:
 		var mapa_nav: RID = nav_agent.get_navigation_map()
 		if mapa_nav.is_valid() and NavigationServer2D.map_get_iteration_id(mapa_nav) > 0:
-			nav_agent.target_position = destino
+			nav_agent.target_position = destino_nav
 			if not nav_agent.is_navigation_finished():
 				var siguiente_nav: Vector2 = nav_agent.get_next_path_position()
 				if siguiente_nav.distance_squared_to(global_position) > 9.0:
 					punto_guia = siguiente_nav
+			_ruta_nav_debug = nav_agent.get_current_navigation_path()
 
 	var dir_base: Vector2 = (punto_guia - global_position).normalized()
 	var dir_final: Vector2 = _aplicar_evasion_obstaculos(dir_base)

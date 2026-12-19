@@ -14,7 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/banco.png" id="11_o46bk"]
 [ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/caja_registradora.png" id="12_50uyw"]
 [ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/espejo.png" id="13_fnctx"]
-[ext_resource type="Texture2D" path="res://assets/textures/comun/limpieza.png" id="14_50uyw"]
+[ext_resource type="Texture2D" path="res://assets/textures/comun/lavadora_boutique.png" id="14_50uyw"]
 [ext_resource type="Texture2D" path="res://assets/textures/comun/maniqui.png" id="15_1t0n7"]
 [ext_resource type="PackedScene" uid="uid://uvkfwnsup5ys" path="res://scenes/player/vestido.tscn" id="15_2n6wq"]
 [ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Espejo dorado ornamentado de tienda.png" id="16_3im4l"]
@@ -514,7 +514,8 @@ texture = SubResource("GradientTexture2D_halo_limpieza")
 
 [node name="Sprite2D" type="Sprite2D" parent="Limpieza"]
 material = SubResource("ShaderMaterial_limpieza")
-position = Vector2(1187, 88)
+position = Vector2(1185, 88)
+scale = Vector2(0.68, 0.68)
 texture = ExtResource("14_50uyw")
 
 [node name="ParticulasEspuma" type="GPUParticles2D" parent="Limpieza"]
@@ -531,6 +532,9 @@ shape = SubResource("RectangleShape2D_ax7ky")
 
 [node name="Area2D" type="Area2D" parent="Limpieza"]
 script = ExtResource("16_wd4tu")
+recuperacion = 100
+usar_cinematica_lavadora = true
+texto_interaccion = "Lavar en lavadora"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Limpieza/Area2D"]
 position = Vector2(1177, 94.5)
@@ -538,8 +542,8 @@ shape = SubResource("RectangleShape2D_6bxgh")
 
 [node name="BurbujaInteraccion" parent="Limpieza/Area2D" instance=ExtResource("31_burbuja")]
 position = Vector2(1180, 38)
-texto_cerca = "Limpiar (+20%)"
-texto_lejos = "Limpiar"
+texto_cerca = "Lavar (100%)"
+texto_lejos = "Lavadora"
 color_acento = Color(0.24, 0.66, 0.76, 1)
 
 [node name="Vestido" parent="." instance=ExtResource("15_2n6wq")]

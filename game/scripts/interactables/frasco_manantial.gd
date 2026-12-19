@@ -77,6 +77,17 @@ func _on_body_entered(body: Node2D) -> void:
 	body.limpiar(recuperacion)
 	GestorSFX.reproducir("manantial", -2.5, randf_range(0.95, 1.08))
 
+	# Las pócimas de manantial curan integridad, pero NO apagan las llamas de lava
+	if "en_llamas" in body and body.en_llamas:
+		var hud: Node = get_tree().current_scene.get_node_or_null("HUD") if get_tree().current_scene != null else null
+		if hud != null and hud.has_method("mostrar_aviso_flotante"):
+			hud.mostrar_aviso_flotante(
+				"💧 +%d%% integridad — ¡Sigues en llamas!" % recuperacion,
+				"La pócima te recupera tela, pero necesitas meterte en el barreño de agua para apagar el fuego.",
+				Color(0.94, 0.46, 0.14, 1.0),
+				4.2
+			)
+
 	if particulas != null:
 		particulas.restart()
 	if halo != null:

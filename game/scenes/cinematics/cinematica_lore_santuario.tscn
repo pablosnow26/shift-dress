@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cinematics/cinematica_lore_santuario.gd" id="1_lore"]
+
+[node name="CinematicaLoreSantuario" type="Node2D"]
+script = ExtResource("1_lore")
+escena_destino = "res://scenes/levels/nivel_4.tscn"

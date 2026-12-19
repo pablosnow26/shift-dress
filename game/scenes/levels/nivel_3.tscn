@@ -1,28 +1,31 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bufpj5ktjhj12"]
 
-[ext_resource type="Script" path="res://scripts/levels/nivel_3.gd" id="1_nivel3"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/suelo_caverna_atlas_32.png" id="2_suelo_cav"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/pared_caverna_32.png" id="3_pared_cav"]
+[ext_resource type="Script" uid="uid://b38d6smdnqa6n" path="res://scripts/levels/nivel_3.gd" id="1_nivel3"]
+[ext_resource type="Texture2D" uid="uid://cttspibu6ewtg" path="res://assets/textures/nivel_3_caverna/suelo_caverna_atlas_32.png" id="2_suelo_cav"]
+[ext_resource type="Texture2D" uid="uid://oxekreiyrrsc" path="res://assets/textures/nivel_3_caverna/pared_caverna_32.png" id="3_pared_cav"]
 [ext_resource type="PackedScene" path="res://scenes/player/vestido.tscn" id="4_vestido"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/puerta_entrada.tscn" id="5_puerta_entrada"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/puerta_caverna_entrada.tscn" id="5_puerta_entrada"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/puerta_caverna_salida.tscn" id="6_puerta_salida"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/pinchos_caverna.tscn" id="7_pincho"]
-[ext_resource type="Script" path="res://scripts/camera/camara_habitaciones.gd" id="8_camara"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/barreno_caverna.png" id="9_limpieza_tex"]
-[ext_resource type="Script" path="res://scripts/interactables/estacion_limpieza.gd" id="10_limpieza_gd"]
-[ext_resource type="Texture2D" path="res://assets/textures/comun/maniqui.png" id="11_maniqui_tex"]
-[ext_resource type="Script" path="res://scripts/interactables/maniqui.gd" id="12_maniqui_gd"]
-[ext_resource type="Texture2D" path="res://assets/textures/jugador/Vestido lavanda con lazo y volantes.png" id="13_vestido_tex"]
-[ext_resource type="Shader" path="res://assets/shaders/contorno_vestido.gdshader" id="14_shader"]
+[ext_resource type="Script" uid="uid://c8sumo0fxpm01" path="res://scripts/camera/camara_habitaciones.gd" id="8_camara"]
+[ext_resource type="Texture2D" uid="uid://lcfi56wgnn6m" path="res://assets/textures/nivel_3_caverna/mobiliario/barreno_caverna.png" id="9_limpieza_tex"]
+[ext_resource type="Script" uid="uid://bxqggrj8qsi22" path="res://scripts/interactables/estacion_limpieza.gd" id="10_limpieza_gd"]
+[ext_resource type="Texture2D" uid="uid://c3t235fpc5mgc" path="res://assets/textures/comun/maniqui.png" id="11_maniqui_tex"]
+[ext_resource type="Script" uid="uid://cjirfu02fdmdv" path="res://scripts/interactables/maniqui.gd" id="12_maniqui_gd"]
+[ext_resource type="Texture2D" uid="uid://bcnbe3q824k0m" path="res://assets/textures/jugador/Vestido lavanda con lazo y volantes.png" id="13_vestido_tex"]
+[ext_resource type="Shader" uid="uid://ckgrkqkra3xnj" path="res://assets/shaders/contorno_vestido.gdshader" id="14_shader"]
 [ext_resource type="PackedScene" path="res://scenes/ui/burbuja_interaccion.tscn" id="15_burbuja"]
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="16_hud"]
+[ext_resource type="Script" uid="uid://ctdkllnys64g3" path="res://scripts/ui/hud.gd" id="16_hud"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemigo_taser.tscn" id="17_segurata"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/alfombra_caverna.png" id="18_alfombra"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/geoda_amatista.png" id="19_geoda"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/pilar_cristal.png" id="20_pilar"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/barriles_tinte.png" id="21_barriles"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/farol_mina.png" id="22_farol"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/arco_caverna.png" id="23_arco"]
+[ext_resource type="Texture2D" uid="uid://qlb6m07ckvlg" path="res://assets/textures/nivel_3_caverna/mobiliario/alfombra_caverna.png" id="18_alfombra"]
+[ext_resource type="Texture2D" uid="uid://biognfo6wngxb" path="res://assets/textures/nivel_3_caverna/mobiliario/geoda_amatista.png" id="19_geoda"]
+[ext_resource type="Texture2D" uid="uid://cifq1qnug481d" path="res://assets/textures/nivel_3_caverna/mobiliario/pilar_cristal.png" id="20_pilar"]
+[ext_resource type="Texture2D" uid="uid://ba2ela46wd78t" path="res://assets/textures/nivel_3_caverna/mobiliario/barriles_tinte.png" id="21_barriles"]
+[ext_resource type="Texture2D" uid="uid://dgogvys4d8cwh" path="res://assets/textures/nivel_3_caverna/mobiliario/farol_mina.png" id="22_farol"]
+[ext_resource type="Texture2D" uid="uid://c5uoxejk6k4qg" path="res://assets/textures/nivel_3_caverna/mobiliario/arco_caverna.png" id="23_arco"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/Charco de lava pixelado-1.png" id="24_pqnsj"]
+[ext_resource type="Script" path="res://scripts/interactables/lava.gd" id="24_rtque"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_3_caverna/mobiliario/Sprite de lava pixel art en animación.png" id="26_rtque"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cav"]
 texture = ExtResource("2_suelo_cav")
@@ -163,7 +166,7 @@ shader_parameter/cantidad_flash = 0.0
 size = Vector2(26, 46)
 
 [sub_resource type="CircleShape2D" id="Circle_area_maniqui"]
-radius = 56.0
+radius = 76.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_vic_panel"]
 bg_color = Color(0.996, 0.956, 0.918, 0.97)
@@ -193,300 +196,413 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[node name="Nivel 3" type="Node2D"]
-script = ExtResource("1_nivel3")
+[sub_resource type="AtlasTexture" id="AtlasTexture_pqnsj"]
+atlas = ExtResource("26_rtque")
+region = Rect2(0, 0, 271, 362)
 
-[node name="AmbienteCaverna" type="CanvasModulate" parent="."]
+[sub_resource type="AtlasTexture" id="AtlasTexture_rtque"]
+atlas = ExtResource("26_rtque")
+region = Rect2(271, 0, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vl3x1"]
+atlas = ExtResource("26_rtque")
+region = Rect2(542, 0, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6bwkx"]
+atlas = ExtResource("26_rtque")
+region = Rect2(813, 0, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trcui"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1084, 0, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2c31s"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1355, 0, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4v4bn"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1626, 0, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rviuq"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1897, 0, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lufv3"]
+atlas = ExtResource("26_rtque")
+region = Rect2(0, 362, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ngk7q"]
+atlas = ExtResource("26_rtque")
+region = Rect2(271, 362, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uhl2g"]
+atlas = ExtResource("26_rtque")
+region = Rect2(542, 362, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hiifi"]
+atlas = ExtResource("26_rtque")
+region = Rect2(813, 362, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oehjd"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1084, 362, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oj87r"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1355, 362, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0vgs6"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1626, 362, 271, 362)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bc17u"]
+atlas = ExtResource("26_rtque")
+region = Rect2(1897, 362, 271, 362)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_v0s4m"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pqnsj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rtque")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vl3x1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6bwkx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trcui")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2c31s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4v4bn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rviuq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lufv3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ngk7q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uhl2g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hiifi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oehjd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oj87r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0vgs6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bc17u")
+}],
+"loop": 0,
+"name": &"bola",
+"speed": 16.0
+}]
+
+[node name="Nivel 3" type="Node2D" unique_id=944702002]
+script = ExtResource("1_nivel3")
+metadata/_edit_vertical_guides_ = [-725.0]
+
+[node name="AmbienteCaverna" type="CanvasModulate" parent="." unique_id=51666899]
 color = Color(0.88, 0.82, 0.94, 1)
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1549166014]
 position = Vector2(640, 360)
 zoom = Vector2(0.95, 0.95)
 script = ExtResource("8_camara")
 
-[node name="Suelo" type="TileMapLayer" parent="."]
+[node name="Suelo" type="TileMapLayer" parent="." unique_id=1666581379]
 tile_set = SubResource("TileSet_cav")
 
-[node name="Paredes" type="TileMapLayer" parent="."]
+[node name="Paredes" type="TileMapLayer" parent="." unique_id=1671344930]
 tile_set = SubResource("TileSet_pared_cav")
 
-[node name="AlfombraPatrullaCaverna" type="Node2D" parent="."]
+[node name="AlfombraPatrullaCaverna" type="Node2D" parent="." unique_id=1021505368]
 
-[node name="AlfombraCentral" type="Sprite2D" parent="AlfombraPatrullaCaverna"]
+[node name="AlfombraCentral" type="Sprite2D" parent="AlfombraPatrullaCaverna" unique_id=2135772310]
 modulate = Color(1, 1, 1, 0.9)
 position = Vector2(650, 362)
 scale = Vector2(0.88, 0.88)
 texture = ExtResource("18_alfombra")
 
-[node name="ArcoEntradaAscensor" type="Sprite2D" parent="."]
-z_index = 1
-position = Vector2(52, 505)
-rotation = 1.5707964
-scale = Vector2(0.56, 0.44)
-texture = ExtResource("23_arco")
+[node name="MobiliarioCaverna" type="StaticBody2D" parent="." unique_id=1094203851]
 
-[node name="MobiliarioCaverna" type="StaticBody2D" parent="."]
-
-[node name="SpriteGeodaOeste" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteGeodaOeste" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1239434696]
 position = Vector2(320, 220)
 scale = Vector2(0.56, 0.56)
 texture = ExtResource("19_geoda")
 
-[node name="ColGeodaOeste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColGeodaOeste" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=567705602]
 position = Vector2(320, 226)
 shape = SubResource("Circle_geoda")
 
-[node name="SpriteGeodaEste" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteGeodaEste" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1860862145]
 position = Vector2(965, 220)
 scale = Vector2(0.56, 0.56)
 texture = ExtResource("19_geoda")
 
-[node name="ColGeodaEste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColGeodaEste" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=891254662]
 position = Vector2(965, 226)
 shape = SubResource("Circle_geoda")
 
-[node name="SpritePilarSurOeste" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpritePilarSurOeste" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1173316220]
 position = Vector2(345, 515)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("20_pilar")
 
-[node name="ColPilarSurOeste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColPilarSurOeste" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=1210297618]
 position = Vector2(345, 522)
 shape = SubResource("Rect_pilar")
 
-[node name="SpritePilarSurEste" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpritePilarSurEste" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1427138664]
 position = Vector2(945, 505)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("20_pilar")
 
-[node name="ColPilarSurEste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColPilarSurEste" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=198398399]
 position = Vector2(945, 512)
 shape = SubResource("Rect_pilar")
 
-[node name="SpriteBarrilesOeste" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteBarrilesOeste" type="Sprite2D" parent="MobiliarioCaverna" unique_id=128994762]
 position = Vector2(118, 624)
 scale = Vector2(0.54, 0.54)
 texture = ExtResource("21_barriles")
 
-[node name="ColBarrilesOeste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColBarrilesOeste" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=1924636158]
 position = Vector2(118, 628)
 shape = SubResource("Rect_barriles")
 
-[node name="SpriteBarrilesNorte" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteBarrilesNorte" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1709491656]
 position = Vector2(412, 82)
 scale = Vector2(0.54, 0.54)
 texture = ExtResource("21_barriles")
 
-[node name="ColBarrilesNorte" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColBarrilesNorte" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=1849190632]
 position = Vector2(412, 86)
 shape = SubResource("Rect_barriles")
 
-[node name="SpriteBarrilesNorteEste" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteBarrilesNorteEste" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1587645827]
 position = Vector2(890, 82)
 scale = Vector2(0.54, 0.54)
 texture = ExtResource("21_barriles")
 
-[node name="ColBarrilesNorteEste" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColBarrilesNorteEste" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=1395057095]
 position = Vector2(890, 86)
 shape = SubResource("Rect_barriles")
 
-[node name="SpriteFarol1" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteFarol1" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1531400649]
 position = Vector2(178, 396)
 scale = Vector2(0.42, 0.42)
 texture = ExtResource("22_farol")
 
-[node name="ColFarol1" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColFarol1" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=339658257]
 position = Vector2(178, 412)
 shape = SubResource("Circle_farol")
 
-[node name="SpriteFarol2" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteFarol2" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1122261229]
 position = Vector2(640, 76)
 scale = Vector2(0.42, 0.42)
 texture = ExtResource("22_farol")
 
-[node name="ColFarol2" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColFarol2" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=271481254]
 position = Vector2(640, 92)
 shape = SubResource("Circle_farol")
 
-[node name="SpriteFarol3" type="Sprite2D" parent="MobiliarioCaverna"]
+[node name="SpriteFarol3" type="Sprite2D" parent="MobiliarioCaverna" unique_id=1325302913]
 position = Vector2(640, 626)
 scale = Vector2(0.42, 0.42)
 texture = ExtResource("22_farol")
 
-[node name="ColFarol3" type="CollisionShape2D" parent="MobiliarioCaverna"]
+[node name="ColFarol3" type="CollisionShape2D" parent="MobiliarioCaverna" unique_id=1516982469]
 position = Vector2(640, 642)
 shape = SubResource("Circle_farol")
 
-[node name="Pinchos" type="Node2D" parent="."]
+[node name="Pinchos" type="Node2D" parent="." unique_id=361066326]
 
-[node name="Pincho1" parent="Pinchos" instance=ExtResource("7_pincho")]
+[node name="Pincho1" parent="Pinchos" unique_id=2072138701 instance=ExtResource("7_pincho")]
 position = Vector2(245, 255)
-variante = 2
 
-[node name="Pincho2" parent="Pinchos" instance=ExtResource("7_pincho")]
+[node name="Pincho2" parent="Pinchos" unique_id=1333402292 instance=ExtResource("7_pincho")]
 position = Vector2(290, 535)
 variante = 4
 
-[node name="Pincho3" parent="Pinchos" instance=ExtResource("7_pincho")]
+[node name="Pincho3" parent="Pinchos" unique_id=1037266020 instance=ExtResource("7_pincho")]
 position = Vector2(785, 145)
 variante = 5
 
-[node name="Pincho4" parent="Pinchos" instance=ExtResource("7_pincho")]
+[node name="Pincho4" parent="Pinchos" unique_id=1283706469 instance=ExtResource("7_pincho")]
 position = Vector2(1035, 465)
 variante = 1
 
-[node name="Pincho5" parent="Pinchos" instance=ExtResource("7_pincho")]
+[node name="Pincho5" parent="Pinchos" unique_id=1988691142 instance=ExtResource("7_pincho")]
 position = Vector2(510, 255)
 variante = 6
 
-[node name="Pincho6" parent="Pinchos" instance=ExtResource("7_pincho")]
+[node name="Pincho6" parent="Pinchos" unique_id=2062484178 instance=ExtResource("7_pincho")]
 position = Vector2(960, 395)
 variante = 3
 
-[node name="PuertaEntrada" parent="." instance=ExtResource("5_puerta_entrada")]
+[node name="PuertaEntrada" parent="." unique_id=2003828304 instance=ExtResource("5_puerta_entrada")]
 position = Vector2(32, 505)
 
-[node name="SpawnEntrada" type="Marker2D" parent="."]
+[node name="SpawnEntrada" type="Marker2D" parent="." unique_id=1080466828]
 position = Vector2(126, 505)
 
-[node name="RutaPatrulla" type="Node2D" parent="."]
+[node name="RutaPatrulla" type="Node2D" parent="." unique_id=40739978]
 
-[node name="P1" type="Marker2D" parent="RutaPatrulla"]
+[node name="P1" type="Marker2D" parent="RutaPatrulla" unique_id=150692063]
 position = Vector2(505, 195)
 
-[node name="P2" type="Marker2D" parent="RutaPatrulla"]
+[node name="P2" type="Marker2D" parent="RutaPatrulla" unique_id=944665109]
 position = Vector2(795, 195)
 
-[node name="P3" type="Marker2D" parent="RutaPatrulla"]
+[node name="P3" type="Marker2D" parent="RutaPatrulla" unique_id=261141350]
 position = Vector2(795, 530)
 
-[node name="P4" type="Marker2D" parent="RutaPatrulla"]
+[node name="P4" type="Marker2D" parent="RutaPatrulla" unique_id=1198455782]
 position = Vector2(505, 530)
 
-[node name="EnemigoTaser" parent="." instance=ExtResource("17_segurata")]
+[node name="EnemigoTaser" parent="." unique_id=1670400317 instance=ExtResource("17_segurata")]
 position = Vector2(505, 195)
 
-[node name="Limpieza" type="StaticBody2D" parent="."]
+[node name="Limpieza" type="StaticBody2D" parent="." unique_id=175706258]
 position = Vector2(215, 108)
 
-[node name="HaloLimpieza" type="Sprite2D" parent="Limpieza"]
+[node name="HaloLimpieza" type="Sprite2D" parent="Limpieza" unique_id=1074427765]
 texture = SubResource("GradTex_halo_limp")
 
-[node name="Sprite2D" type="Sprite2D" parent="Limpieza"]
+[node name="Sprite2D" type="Sprite2D" parent="Limpieza" unique_id=674511441]
 material = SubResource("ShaderMat_limp")
 scale = Vector2(0.68, 0.68)
 texture = ExtResource("9_limpieza_tex")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Limpieza"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Limpieza" unique_id=889577379]
 shape = SubResource("Rect_col_limp")
 
-[node name="Area2D" type="Area2D" parent="Limpieza"]
+[node name="Area2D" type="Area2D" parent="Limpieza" unique_id=2004668976]
 script = ExtResource("10_limpieza_gd")
 recuperacion = 25
+apaga_fuego = true
 texto_interaccion = "Lavar en barreño"
 sonido_limpieza = "manantial"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Limpieza/Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Limpieza/Area2D" unique_id=982533488]
 shape = SubResource("Circle_area_limp")
 
-[node name="BurbujaInteraccion" parent="Limpieza/Area2D" instance=ExtResource("15_burbuja")]
+[node name="BurbujaInteraccion" parent="Limpieza/Area2D" unique_id=526001353 instance=ExtResource("15_burbuja")]
 position = Vector2(0, -48)
-texto_accion = "Lavar en barreño"
 color_acento = Color(0.24, 0.78, 0.88, 1)
 
-[node name="Maniqui" type="StaticBody2D" parent="."]
+[node name="Maniqui" type="StaticBody2D" parent="." unique_id=1053955175]
 position = Vector2(1176, 126)
 
-[node name="HaloManiqui" type="Sprite2D" parent="Maniqui"]
+[node name="HaloManiqui" type="Sprite2D" parent="Maniqui" unique_id=1463714497]
 scale = Vector2(0.95, 1.35)
 texture = SubResource("GradTex_halo_maniqui")
 
-[node name="Sprite2D" type="Sprite2D" parent="Maniqui"]
+[node name="Sprite2D" type="Sprite2D" parent="Maniqui" unique_id=62802425]
 material = SubResource("ShaderMat_maniqui")
 scale = Vector2(0.64, 0.64)
 texture = ExtResource("11_maniqui_tex")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Maniqui"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Maniqui" unique_id=1077111176]
 shape = SubResource("Rect_col_maniqui")
 
-[node name="Area2D" type="Area2D" parent="Maniqui"]
+[node name="Area2D" type="Area2D" parent="Maniqui" unique_id=1617737444]
 script = ExtResource("12_maniqui_gd")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Maniqui/Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Maniqui/Area2D" unique_id=830906558]
 shape = SubResource("Circle_area_maniqui")
 
-[node name="BurbujaInteraccion" parent="Maniqui/Area2D" instance=ExtResource("15_burbuja")]
+[node name="BurbujaInteraccion" parent="Maniqui/Area2D" unique_id=1804403432 instance=ExtResource("15_burbuja")]
 position = Vector2(0, -56)
-texto_accion = "Vestir maniquí"
+texto_cerca = "Vestir maniquí"
+texto_lejos = "Meta"
 color_acento = Color(0.84, 0.62, 0.16, 1)
 
-[node name="VestidoPuesto" type="Sprite2D" parent="Maniqui"]
+[node name="VestidoPuesto" type="Sprite2D" parent="Maniqui" unique_id=1493085694]
 visible = false
 scale = Vector2(0.044, 0.044)
 texture = ExtResource("13_vestido_tex")
 
-[node name="Vestido" parent="." instance=ExtResource("4_vestido")]
+[node name="Vestido" parent="." unique_id=97112416 instance=ExtResource("4_vestido")]
 position = Vector2(126, 505)
-activar_probador_inicial = false
 
-[node name="DestinoSalidaCamara" type="Marker2D" parent="."]
+[node name="DestinoSalidaCamara" type="Marker2D" parent="." unique_id=1715346668]
 position = Vector2(1420, 360)
 
-[node name="PuertaSalida" parent="." instance=ExtResource("6_puerta_salida")]
+[node name="PuertaSalida" parent="." unique_id=263245778 instance=ExtResource("6_puerta_salida")]
 position = Vector2(1248, 505)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1676540634]
 script = ExtResource("16_hud")
 numero_nivel = 3
-escena_siguiente_nivel = ""
+escena_siguiente_nivel = "res://scenes/cinematics/cinematica_lore_santuario.tscn"
 
-[node name="PanelIntegridad" type="PanelContainer" parent="HUD"]
+[node name="PanelIntegridad" type="PanelContainer" parent="HUD" unique_id=708929632]
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 212.0
 offset_bottom = 62.0
 
-[node name="Margen" type="MarginContainer" parent="HUD/PanelIntegridad"]
+[node name="Margen" type="MarginContainer" parent="HUD/PanelIntegridad" unique_id=659282725]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="VBox" type="VBoxContainer" parent="HUD/PanelIntegridad/Margen"]
+[node name="VBox" type="VBoxContainer" parent="HUD/PanelIntegridad/Margen" unique_id=599992286]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Cabecera" type="HBoxContainer" parent="HUD/PanelIntegridad/Margen/VBox"]
+[node name="Cabecera" type="HBoxContainer" parent="HUD/PanelIntegridad/Margen/VBox" unique_id=1630447909]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="IconoVestido" type="TextureRect" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera"]
+[node name="IconoVestido" type="TextureRect" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera" unique_id=686422429]
 custom_minimum_size = Vector2(14, 18)
 layout_mode = 2
 texture = ExtResource("13_vestido_tex")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TituloIntegridad" type="Label" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera"]
+[node name="TituloIntegridad" type="Label" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera" unique_id=1158826377]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "INTEGRIDAD"
 vertical_alignment = 1
 
-[node name="ValorIntegridad" type="Label" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera"]
+[node name="ValorIntegridad" type="Label" parent="HUD/PanelIntegridad/Margen/VBox/Cabecera" unique_id=1016350560]
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="BarraIntegridad" type="ProgressBar" parent="HUD/PanelIntegridad/Margen/VBox"]
+[node name="BarraIntegridad" type="ProgressBar" parent="HUD/PanelIntegridad/Margen/VBox" unique_id=483466791]
 custom_minimum_size = Vector2(172, 12)
 layout_mode = 2
 value = 100.0
 show_percentage = false
 
-[node name="AvisoFlotante" type="PanelContainer" parent="HUD"]
+[node name="AvisoFlotante" type="PanelContainer" parent="HUD" unique_id=2097491901]
 visible = false
 anchors_preset = 7
 anchor_left = 0.5
@@ -500,30 +616,30 @@ offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="Margen" type="MarginContainer" parent="HUD/AvisoFlotante"]
+[node name="Margen" type="MarginContainer" parent="HUD/AvisoFlotante" unique_id=2110359321]
 layout_mode = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="HUD/AvisoFlotante/Margen"]
+[node name="VBox" type="VBoxContainer" parent="HUD/AvisoFlotante/Margen" unique_id=2025860953]
 layout_mode = 2
 theme_override_constants/separation = 3
 alignment = 1
 
-[node name="TituloAviso" type="Label" parent="HUD/AvisoFlotante/Margen/VBox"]
+[node name="TituloAviso" type="Label" parent="HUD/AvisoFlotante/Margen/VBox" unique_id=1806047294]
 layout_mode = 2
 text = "¡Cuidado con los pinchos!"
 horizontal_alignment = 1
 
-[node name="TextoAviso" type="Label" parent="HUD/AvisoFlotante/Margen/VBox"]
+[node name="TextoAviso" type="Label" parent="HUD/AvisoFlotante/Margen/VBox" unique_id=647090205]
 layout_mode = 2
 text = "Las rocas afiladas rasgan el vestido."
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="Victoria" type="Panel" parent="HUD"]
+[node name="Victoria" type="Panel" parent="HUD" unique_id=681808147]
 process_mode = 3
 offset_left = 420.0
 offset_top = 187.0
@@ -531,7 +647,7 @@ offset_right = 860.0
 offset_bottom = 533.0
 theme_override_styles/panel = SubResource("StyleBox_vic_panel")
 
-[node name="Titulo" type="Label" parent="HUD/Victoria"]
+[node name="Titulo" type="Label" parent="HUD/Victoria" unique_id=1867443790]
 layout_mode = 0
 offset_left = 24.0
 offset_top = 24.0
@@ -543,7 +659,7 @@ text = "¡Nivel 3 completado!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Puntuacion" type="Label" parent="HUD/Victoria"]
+[node name="Puntuacion" type="Label" parent="HUD/Victoria" unique_id=210452900]
 layout_mode = 0
 offset_left = 24.0
 offset_top = 78.0
@@ -555,7 +671,7 @@ text = "Integridad final: 100%"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InsigniaSecreto" type="PanelContainer" parent="HUD/Victoria"]
+[node name="InsigniaSecreto" type="PanelContainer" parent="HUD/Victoria" unique_id=2011564093]
 visible = false
 layout_mode = 0
 offset_left = 44.0
@@ -563,14 +679,14 @@ offset_top = 122.0
 offset_right = 396.0
 offset_bottom = 160.0
 
-[node name="Margen" type="MarginContainer" parent="HUD/Victoria/InsigniaSecreto"]
+[node name="Margen" type="MarginContainer" parent="HUD/Victoria/InsigniaSecreto" unique_id=738354969]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 5
 
-[node name="TextoSecreto" type="Label" parent="HUD/Victoria/InsigniaSecreto/Margen"]
+[node name="TextoSecreto" type="Label" parent="HUD/Victoria/InsigniaSecreto/Margen" unique_id=1054208164]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.56, 0.37, 0.08, 1)
 theme_override_font_sizes/font_size = 15
@@ -579,7 +695,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="SiguienteNivel" type="Button" parent="HUD/Victoria"]
+[node name="SiguienteNivel" type="Button" parent="HUD/Victoria" unique_id=1908247701]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 186.0
@@ -587,9 +703,9 @@ offset_right = 360.0
 offset_bottom = 234.0
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBox_btn_sig")
-text = "Próximamente..."
+text = "Siguiente Nivel"
 
-[node name="Reiniciar" type="Button" parent="HUD/Victoria"]
+[node name="Reiniciar" type="Button" parent="HUD/Victoria" unique_id=573435752]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 252.0
@@ -599,6 +715,89 @@ theme_override_colors/font_color = Color(0.36, 0.18, 0.44, 1)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBox_btn_re")
 text = "Volver a jugar"
+
+[node name="Lava" type="Area2D" parent="." unique_id=763041408]
+position = Vector2(533, 129)
+script = ExtResource("24_rtque")
+
+[node name="Charco" type="Sprite2D" parent="Lava" unique_id=764042106]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("24_pqnsj")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Lava" unique_id=689155064]
+position = Vector2(0, -9)
+scale = Vector2(0.15, 0.15)
+sprite_frames = SubResource("SpriteFrames_v0s4m")
+animation = &"bola"
+frame = 15
+frame_progress = 1.0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Lava" unique_id=1782444776]
+polygon = PackedVector2Array(-36, -16, -22, -22, -4, -24, 14, -20, 32, -12, 42, -2, 38, 12, 22, 20, 2, 22, -18, 20, -34, 14, -42, 2)
+
+[node name="Lava2" type="Area2D" parent="." unique_id=2104556123]
+position = Vector2(891, 651)
+script = ExtResource("24_rtque")
+
+[node name="Charco" type="Sprite2D" parent="Lava2" unique_id=1168872594]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("24_pqnsj")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Lava2" unique_id=1919350106]
+position = Vector2(0, -9)
+scale = Vector2(0.15, 0.15)
+sprite_frames = SubResource("SpriteFrames_v0s4m")
+animation = &"bola"
+frame = 15
+frame_progress = 1.0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Lava2" unique_id=1272226195]
+polygon = PackedVector2Array(-36, -16, -22, -22, -4, -24, 14, -20, 32, -12, 42, -2, 38, 12, 22, 20, 2, 22, -18, 20, -34, 14, -42, 2)
+
+[node name="Lava3" type="Area2D" parent="." unique_id=866400125]
+position = Vector2(302, 378)
+script = ExtResource("24_rtque")
+
+[node name="Charco" type="Sprite2D" parent="Lava3" unique_id=1964604092]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("24_pqnsj")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Lava3" unique_id=1832394190]
+position = Vector2(0, -9)
+scale = Vector2(0.15, 0.15)
+sprite_frames = SubResource("SpriteFrames_v0s4m")
+animation = &"bola"
+frame = 15
+frame_progress = 1.0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Lava3" unique_id=454227156]
+polygon = PackedVector2Array(-36, -16, -22, -22, -4, -24, 14, -20, 32, -12, 42, -2, 38, 12, 22, 20, 2, 22, -18, 20, -34, 14, -42, 2)
+
+[node name="Posiciones lava" type="Node2D" parent="." unique_id=463334303]
+
+[node name="Marker2D" type="Marker2D" parent="Posiciones lava" unique_id=2016556477]
+position = Vector2(50, 130)
+
+[node name="Marker2D2" type="Marker2D" parent="Posiciones lava" unique_id=1350057863]
+position = Vector2(1127, 304)
+
+[node name="Marker2D3" type="Marker2D" parent="Posiciones lava" unique_id=1206153857]
+position = Vector2(75, 351)
+
+[node name="Marker2D4" type="Marker2D" parent="Posiciones lava" unique_id=1870226824]
+position = Vector2(1016, 83)
+
+[node name="Marker2D5" type="Marker2D" parent="Posiciones lava" unique_id=2124659690]
+position = Vector2(298, 666)
+
+[node name="Marker2D6" type="Marker2D" parent="Posiciones lava" unique_id=2087061172]
+position = Vector2(1127, 627)
+
+[node name="Marker2D7" type="Marker2D" parent="Posiciones lava" unique_id=310414877]
+position = Vector2(409, 630)
+
+[node name="Marker2D8" type="Marker2D" parent="Posiciones lava" unique_id=851734107]
+position = Vector2(104, 235)
 
 [connection signal="body_entered" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_entered"]
 [connection signal="body_exited" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_exited"]

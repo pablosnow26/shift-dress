@@ -31,18 +31,30 @@ func _ready() -> void:
 
 
 func _configurar_estilos() -> void:
-	# Tipografía más cuidada y legible (si no hay .ttf personalizada, usa SystemFont limpia en negrita)
+	# Aislar los bocadillos de PointLight2D y CanvasModulate para que el texto sea siempre súper nítido
+	# y nunca se queme ni se oscurezca en niveles oscuros como las cavernas o el Santuario.
+	var mat_sin_luz := CanvasItemMaterial.new()
+	mat_sin_luz.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_aplicar_material_sin_luz(self, mat_sin_luz)
+
+	# Tipografía nativa HD (auto-oversampling 1:1 con hinting ligero y subpixel auto)
 	var fuente_tecla: Font = fuente_personalizada
 	var fuente_texto: Font = fuente_personalizada
 	if fuente_personalizada == null:
 		var sf_tecla: SystemFont = SystemFont.new()
-		sf_tecla.font_names = PackedStringArray(["Trebuchet MS", "Segoe UI", "Verdana"])
+		sf_tecla.font_names = PackedStringArray(["Segoe UI Semibold", "Trebuchet MS", "Segoe UI", "Verdana"])
 		sf_tecla.font_weight = 700
+		sf_tecla.oversampling = 0.0
+		sf_tecla.hinting = TextServer.HINTING_LIGHT
+		sf_tecla.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
 		fuente_tecla = sf_tecla
 
 		var sf_texto: SystemFont = SystemFont.new()
-		sf_texto.font_names = PackedStringArray(["Trebuchet MS", "Segoe UI", "Verdana"])
+		sf_texto.font_names = PackedStringArray(["Segoe UI Semibold", "Trebuchet MS", "Segoe UI", "Verdana"])
 		sf_texto.font_weight = 600
+		sf_texto.oversampling = 0.0
+		sf_texto.hinting = TextServer.HINTING_LIGHT
+		sf_texto.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
 		fuente_texto = sf_texto
 
 	etiqueta_tecla.add_theme_font_override("font", fuente_tecla)
@@ -74,6 +86,14 @@ func _configurar_estilos() -> void:
 	_estilo_tecla.border_width_top = 1
 	_estilo_tecla.set_corner_radius_all(6)
 	fondo_tecla.add_theme_stylebox_override("panel", _estilo_tecla)
+
+
+func _aplicar_material_sin_luz(nodo: Node, mat: CanvasItemMaterial) -> void:
+	if nodo is CanvasItem:
+		(nodo as CanvasItem).material = mat
+		(nodo as CanvasItem).light_mask = 0
+	for hijo in nodo.get_children():
+		_aplicar_material_sin_luz(hijo, mat)
 
 
 func establecer_cerca(esta_cerca: bool, texto_personalizado: String = "") -> void:
