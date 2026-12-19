@@ -71,6 +71,7 @@ var _halo_fuego: Sprite2D = null
 var _tiempo_anim: float = 0.0
 var _en_movimiento: bool = false
 var _rotando: bool = false
+var _en_derrota: bool = false
 var _direccion_visual: float = 0.0
 var _offset_sacudida: Vector2 = Vector2.ZERO
 var _escala_rebote: Vector2 = Vector2.ONE
@@ -89,6 +90,7 @@ func _ready() -> void:
 	integridad = EstadoPartida.obtener_integridad_inicial(ruta_nivel)
 	puede_moverse = true
 	en_llamas = false
+	_en_derrota = false
 	_en_probador = iniciar_en_probador
 	_pos_frame_anterior = global_position
 	_reiniciar_estado_shader()
@@ -313,15 +315,134 @@ func recibir_dano(cantidad: int, es_fuego: bool = false) -> void:
 	else:
 		_efecto_dano()
 
-	if integridad == 0:
+	if integridad == 0 and not _en_derrota:
+		_en_derrota = true
 		puede_moverse = false
+		velocity = Vector2.ZERO
 		en_llamas = false
+		if _particulas_fuego != null:
+			_particulas_fuego.emitting = false
+		if _halo_fuego != null:
+			_halo_fuego.hide()
 		estado_fuego_cambiado.emit(false)
 		var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
 		EstadoPartida.registrar_muerte(ruta_nivel)
 		GestorSFX.reproducir("vestido_derrota", -2.5)
 		vestido_destrozado.emit()
-		get_tree().call_deferred("reload_current_scene")
+		_ejecutar_transicion_derrota()
+
+
+## Transición suave de derrota antes de recargar el nivel con respawn penalizado al 60%
+func _ejecutar_transicion_derrota() -> void:
+	GestorMusica.establecer_persecucion(false, "", true)
+	GestorMusica.establecer_silencio_evento(false)
+	GestorMusica.establecer_atenuacion(true)
+
+	if visual_vestido != null:
+		var tw_v: Tween = create_tween()
+		tw_v.set_parallel(true)
+		tw_v.set_trans(Tween.TRANS_QUAD)
+		tw_v.set_ease(Tween.EASE_OUT)
+		tw_v.tween_property(visual_vestido, "scale", Vector2(0.80, 0.70), 0.34)
+		tw_v.tween_property(visual_vestido, "rotation", 0.18, 0.34)
+		tw_v.tween_property(visual_vestido, "modulate:a", 0.35, 0.34)
+
+	var capa := CanvasLayer.new()
+	capa.name = "CapaTransicionDerrota"
+	capa.layer = 25
+	capa.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(capa)
+
+	var telon := ColorRect.new()
+	telon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	telon.color = Color(0.06, 0.03, 0.10, 0.0)
+	telon.mouse_filter = Control.MOUSE_FILTER_STOP
+	capa.add_child(telon)
+
+	var tarjeta := PanelContainer.new()
+	tarjeta.set_anchors_preset(Control.PRESET_CENTER)
+	tarjeta.offset_left = -220.0
+	tarjeta.offset_right = 220.0
+	tarjeta.offset_top = -62.0
+	tarjeta.offset_bottom = 62.0
+	tarjeta.pivot_offset = Vector2(220.0, 62.0)
+	tarjeta.modulate.a = 0.0
+	tarjeta.scale = Vector2(0.86, 0.86)
+
+	var est := StyleBoxFlat.new()
+	est.bg_color = Color(0.13, 0.06, 0.18, 0.96)
+	est.border_color = Color(0.88, 0.30, 0.36, 0.95)
+	est.set_border_width_all(2)
+	est.set_corner_radius_all(16)
+	est.shadow_color = Color(0.02, 0.01, 0.05, 0.65)
+	est.shadow_size = 18
+	tarjeta.add_theme_stylebox_override("panel", est)
+	capa.add_child(tarjeta)
+
+	var margen := MarginContainer.new()
+	margen.add_theme_constant_override("margin_left", 24)
+	margen.add_theme_constant_override("margin_right", 24)
+	margen.add_theme_constant_override("margin_top", 16)
+	margen.add_theme_constant_override("margin_bottom", 16)
+	tarjeta.add_child(margen)
+
+	var vb := VBoxContainer.new()
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 6)
+	margen.add_child(vb)
+
+	var sf_tit := SystemFont.new()
+	sf_tit.font_names = PackedStringArray(["Georgia", "Palatino Linotype", "Times New Roman"])
+	sf_tit.font_weight = 700
+	var lbl_tit := Label.new()
+	lbl_tit.text = "✦  ¡Vestido arruinado!  ✦"
+	lbl_tit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_tit.add_theme_font_override("font", sf_tit)
+	lbl_tit.add_theme_font_size_override("font_size", 24)
+	lbl_tit.add_theme_color_override("font_color", Color(1.0, 0.84, 0.86, 1.0))
+	vb.add_child(lbl_tit)
+
+	var sf_sub := SystemFont.new()
+	sf_sub.font_names = PackedStringArray(["Segoe UI Semibold", "Trebuchet MS", "Verdana"])
+	sf_sub.font_weight = 600
+	var lbl_sub := Label.new()
+	lbl_sub.text = "Reapareciendo en la entrada al %d%% de integridad..." % EstadoPartida.INTEGRIDAD_RESPAWN_TRAS_MUERTE
+	lbl_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_sub.add_theme_font_override("font", sf_sub)
+	lbl_sub.add_theme_font_size_override("font_size", 14)
+	lbl_sub.add_theme_color_override("font_color", Color(0.95, 0.86, 0.72, 0.94))
+	vb.add_child(lbl_sub)
+
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.set_parallel(true)
+	tw.tween_property(telon, "color:a", 0.80, 0.36).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(tarjeta, "modulate:a", 1.0, 0.24).set_delay(0.10)
+	tw.tween_property(tarjeta, "scale", Vector2.ONE, 0.32).set_delay(0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+
+	if not is_inside_tree():
+		return
+
+	await get_tree().create_timer(0.55, true).timeout
+	if not is_inside_tree():
+		return
+
+	var tw_fin := create_tween()
+	tw_fin.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw_fin.set_parallel(true)
+	tw_fin.tween_property(telon, "color:a", 1.0, 0.24).set_trans(Tween.TRANS_SINE)
+	tw_fin.tween_property(tarjeta, "modulate:a", 0.0, 0.20)
+	await tw_fin.finished
+
+	if not is_inside_tree():
+		return
+
+	GestorMusica.establecer_atenuacion(false)
+	GestorMusica.establecer_silencio_evento(false)
+	GestorMusica.establecer_persecucion(false, "", true)
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 ## Prende fuego al vestido (mecánica de lava): daño progresivo hasta meterse en el barreño

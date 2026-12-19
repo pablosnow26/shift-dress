@@ -45,7 +45,9 @@ const RUTAS_SFX: Dictionary = {
 	"lavadora_ding": "res://assets/audio/sfx/sfx_lavadora_ding.wav",
 	"secreto_caverna": "res://assets/audio/sfx/sfx_secreto_caverna.wav",
 	"melodia_geoda": "res://assets/audio/sfx/sfx_melodia_geoda.wav",
-	"crescendo_gala_3d": "res://assets/audio/sfx/sfx_crescendo_gala_3d.wav"
+	"crescendo_gala_3d": "res://assets/audio/sfx/sfx_crescendo_gala_3d.wav",
+	"vapor": "res://assets/audio/sfx/sfx_vapor.wav",
+	"aspiradora": "res://assets/audio/sfx/sfx_aspiradora.wav"
 }
 
 const POOL_SIZE: int = 10

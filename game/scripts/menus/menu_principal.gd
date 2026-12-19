@@ -17,6 +17,8 @@ const TEX_THUMB_C_ASC: Texture2D = preload("res://assets/textures/cinematica_asc
 const TEX_THUMB_N3: Texture2D = preload("res://assets/textures/nivel_3_caverna/mobiliario/barreno_caverna.png")
 const TEX_THUMB_C_LORE: Texture2D = preload("res://assets/textures/nivel_4_santuario/cristal_morado.png")
 const TEX_THUMB_N4: Texture2D = preload("res://assets/textures/nivel_4_santuario/Gólem de Cristal Púrpura.png")
+const TEX_THUMB_C_BACK: Texture2D = preload("res://assets/textures/nivel_5_backstage/focos_teatro.png")
+const TEX_THUMB_N5: Texture2D = preload("res://assets/textures/nivel_5_backstage/abuela_aspiradora.png")
 
 const COLOR_CREMA := Color(0.996, 0.968, 0.925, 1.0)
 const COLOR_ORO := Color(0.95, 0.78, 0.42, 1.0)
@@ -394,7 +396,7 @@ func _construir_interfaz_principal() -> void:
 	var lbl_prog := Label.new()
 	lbl_prog.text = "Niveles: %d/%d   ·   Secretos: %d   ·   Puntos: %d" % [
 		int(resumen.get("completados", 0)),
-		int(resumen.get("total_niveles", 4)),
+		int(resumen.get("total_niveles", 5)),
 		int(resumen.get("secretos", 0)),
 		int(resumen.get("puntuacion_total", 0))
 	]
@@ -525,12 +527,19 @@ func _construir_modal_selector_niveles() -> void:
 	btn_x.pressed.connect(_cerrar_modales)
 	cab.add_child(btn_x)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	vbox.add_child(scroll)
+
 	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 14)
-	vbox.add_child(grid)
+	scroll.add_child(grid)
 
 	var capitulos: Array[Dictionary] = [
 		{
@@ -569,6 +578,16 @@ func _construir_modal_selector_niveles() -> void:
 			"ruta": "res://scenes/levels/nivel_4.tscn", "thumb": TEX_THUMB_N4, "color": Color(0.88, 0.52, 1.0, 1.0)
 		},
 		{
+			"num": 0, "zona": "CINEMÁTICA · LORE", "titulo": "Cap. V · Bastidores",
+			"desc": "Viaje desde el portal hasta la tintorería oculta.",
+			"ruta": "res://scenes/cinematics/cinematica_lore_backstage.tscn", "thumb": TEX_THUMB_C_BACK, "color": Color(0.95, 0.72, 0.44, 1.0)
+		},
+		{
+			"num": 5, "zona": "ZONA 3 · BACKSTAGE", "titulo": "Nivel 5 · Backstage",
+			"desc": "Cintas, vapor rítmico, tocador secreto y Aspiradora.",
+			"ruta": "res://scenes/levels/nivel_5.tscn", "thumb": TEX_THUMB_N5, "color": Color(0.92, 0.34, 0.44, 1.0)
+		},
+		{
 			"num": 0, "zona": "GRAN FINAL · 2D + 3D", "titulo": "Gran Gala y Final 3D",
 			"desc": "Desfile, coronación y Escaparate 3D 360°.",
 			"ruta": "res://scenes/cinematics/cinematica_final.tscn", "thumb": TEX_PASARELA, "color": COLOR_ORO
@@ -581,8 +600,8 @@ func _construir_modal_selector_niveles() -> void:
 
 func _crear_tarjeta_capitulo(cap: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(0.0, 198.0)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var acento: Color = cap["color"] as Color
 	var est := StyleBoxFlat.new()
 	est.bg_color = Color(0.16, 0.09, 0.22, 0.96)
@@ -653,6 +672,7 @@ func _crear_tarjeta_capitulo(cap: Dictionary) -> PanelContainer:
 
 	var lbl_tit := Label.new()
 	lbl_tit.text = str(cap["titulo"])
+	lbl_tit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_tit.add_theme_font_override("font", _fuente_serif_bold)
 	lbl_tit.add_theme_font_size_override("font_size", 15)
 	lbl_tit.add_theme_color_override("font_color", COLOR_CREMA)
@@ -812,8 +832,19 @@ func _construir_modal_estudio_musica() -> void:
 		{"id": "menu", "titulo": "PORTADA", "color": COLOR_ORO},
 		{"id": "boutique", "titulo": "NIVELES 1–2 · BOUTIQUE Y TALLER", "color": Color(0.94, 0.60, 0.74, 1.0)},
 		{"id": "caverna", "titulo": "NIVEL 3 · CAVERNAS DE TINTES", "color": Color(0.50, 0.80, 1.0, 1.0)},
-		{"id": "santuario", "titulo": "NIVEL 4 · SANTUARIO DEL GÓLEM", "color": COLOR_LAVANDA}
+		{"id": "santuario", "titulo": "NIVEL 4 · SANTUARIO DEL GÓLEM", "color": COLOR_LAVANDA},
+		{"id": "backstage", "titulo": "NIVEL 5 · BACKSTAGE DE LA GALA", "color": Color(0.92, 0.34, 0.44, 1.0)}
 	]
+
+	var scroll_zonas := ScrollContainer.new()
+	scroll_zonas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll_zonas.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll_zonas)
+
+	var vbox_zonas := VBoxContainer.new()
+	vbox_zonas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox_zonas.add_theme_constant_override("separation", 10)
+	scroll_zonas.add_child(vbox_zonas)
 
 	for z in zonas:
 		var zona_id: String = str(z["id"])
@@ -831,7 +862,7 @@ func _construir_modal_estudio_musica() -> void:
 		est.content_margin_top = 9.0
 		est.content_margin_bottom = 9.0
 		fila.add_theme_stylebox_override("panel", est)
-		vbox.add_child(fila)
+		vbox_zonas.add_child(fila)
 
 		var vb_f := VBoxContainer.new()
 		vb_f.add_theme_constant_override("separation", 7)

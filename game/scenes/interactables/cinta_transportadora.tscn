@@ -1,0 +1,21 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/interactables/cinta_transportadora.gd" id="1_cinta"]
+[ext_resource type="Texture2D" path="res://assets/textures/nivel_5_backstage/cinta_transportadora.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cinta"]
+size = Vector2(248, 40)
+
+[node name="CintaTransportadora" type="Area2D"]
+z_index = 1
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+script = ExtResource("1_cinta")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_cinta")

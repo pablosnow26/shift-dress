@@ -9,7 +9,7 @@ extends Node2D
 ## 3. El portal se abre hacia las cortinas y focos de la Gran Gala y eleva al vestido en espiral
 ##    con un destello dorado que conecta directamente con el desfile en la alfombra roja.
 
-@export_file("*.tscn") var escena_destino: String = "res://scenes/cinematics/cinematica_final.tscn"
+@export_file("*.tscn") var escena_destino: String = "res://scenes/cinematics/cinematica_lore_backstage.tscn"
 
 const TEX_FONDO_PORTAL: Texture2D = preload("res://assets/textures/cinematica_portal/fondo_portal_gala.png")
 const TEX_SHEET_VESTIDO: Texture2D = preload("res://assets/textures/jugador/animaciones/vestido_sheet_100.png")
@@ -353,13 +353,13 @@ func _construir_ui() -> void:
 	vb_tr.add_child(fila_ey)
 	fila_ey.add_child(IconoVectorial.crear("rombo", 12.0, COLOR_ORO))
 	var lbl_ey := Label.new()
-	lbl_ey.text = "ACTO FINAL · DESDE LAS CAVERNAS A LA PASARELA"
+	lbl_ey.text = "ACTO V · DESDE LAS CAVERNAS AL GRAN TEATRO"
 	_aplicar_fuente(lbl_ey, 13, "bold", Color(0.95, 0.80, 0.44, 0.94))
 	fila_ey.add_child(lbl_ey)
 	fila_ey.add_child(IconoVectorial.crear("rombo", 12.0, COLOR_ORO))
 
 	var lbl_tit_g := Label.new()
-	lbl_tit_g.text = "La Gran Gala SHIFT"
+	lbl_tit_g.text = "Umbral de la Gran Gala"
 	lbl_tit_g.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_tit_g.add_theme_font_override("font", _fuente_serif_bold)
 	lbl_tit_g.add_theme_font_size_override("font_size", 46)
@@ -375,7 +375,7 @@ func _construir_ui() -> void:
 	vb_tr.add_child(linea_g)
 
 	var lbl_sub_g := Label.new()
-	lbl_sub_g.text = "«Las luces del teatro se encienden... el desfile está a punto de comenzar.»"
+	lbl_sub_g.text = "«El vórtice te eleva hacia el teatro... ¡aún queda cruzar sus bastidores!»"
 	lbl_sub_g.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_sub_g.add_theme_font_override("font", _fuente_serif_italic)
 	lbl_sub_g.add_theme_font_size_override("font_size", 19)

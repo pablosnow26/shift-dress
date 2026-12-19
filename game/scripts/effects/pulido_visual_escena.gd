@@ -15,7 +15,7 @@ static func aplicar(escena: Node, tema: String = "boutique") -> void:
 		return
 	_anadir_bloom_2d(escena, tema)
 	_anadir_vineta_cinematografica(escena, tema)
-	if tema == "boutique" or tema == "taller":
+	if tema == "boutique" or tema == "taller" or tema == "backstage":
 		_anadir_atmosfera_boutique(escena, tema)
 	_optimizar_mipmaps_sprites(escena)
 	_afilar_fuentes_escena(escena)
@@ -77,6 +77,11 @@ static func _anadir_vineta_cinematografica(escena: Node, tema: String) -> void:
 			mat.set_shader_parameter("intensidad", 0.25)
 			mat.set_shader_parameter("radio", 0.76)
 			mat.set_shader_parameter("suavidad", 0.48)
+		"backstage":
+			mat.set_shader_parameter("color_vineta", Color(0.14, 0.05, 0.08, 1.0))
+			mat.set_shader_parameter("intensidad", 0.24)
+			mat.set_shader_parameter("radio", 0.76)
+			mat.set_shader_parameter("suavidad", 0.48)
 		"caverna":
 			mat.set_shader_parameter("color_vineta", Color(0.06, 0.04, 0.11, 1.0))
 			mat.set_shader_parameter("intensidad", 0.34)
@@ -115,6 +120,10 @@ static func _anadir_atmosfera_boutique(escena: Node, tema: String) -> void:
 	]
 	if tema == "taller":
 		focos[2]["col"] = Color(1.0, 0.84, 0.74, 0.15)
+	elif tema == "backstage":
+		focos[0]["col"] = Color(1.0, 0.86, 0.62, 0.16)
+		focos[1]["col"] = Color(0.96, 0.74, 0.82, 0.13)
+		focos[2]["col"] = Color(1.0, 0.82, 0.56, 0.17)
 
 	for f in focos:
 		var sp := Sprite2D.new()

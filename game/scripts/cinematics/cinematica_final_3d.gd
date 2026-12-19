@@ -27,7 +27,8 @@ const NOMBRES_NIVELES: Array[String] = [
 	"Nivel 1 · La Boutique",
 	"Nivel 2 · El Taller de la Modista",
 	"Nivel 3 · Cavernas de Tintes",
-	"Nivel 4 · Santuario del Gólem"
+	"Nivel 4 · Santuario del Gólem",
+	"Nivel 5 · Backstage y Tintorería"
 ]
 
 # Escenario 3D
@@ -1467,7 +1468,7 @@ func _construir_panel_resumen(capa: CanvasLayer) -> void:
 	var puntos_totales: int = int(resumen_global.get("puntuacion_total", 0))
 	var suma_int: int = 0
 	var niveles_data: Array[Dictionary] = []
-	for n in range(1, 5):
+	for n in range(1, 6):
 		var d: Dictionary = EstadoPartida.obtener_progreso_nivel(n)
 		niveles_data.append(d)
 		if bool(d.get("completado", false)):
@@ -1566,7 +1567,7 @@ func _construir_panel_resumen(capa: CanvasLayer) -> void:
 	lista_box.add_theme_constant_override("separation", 6)
 	caja_niv.add_child(lista_box)
 
-	for i in range(4):
+	for i in range(5):
 		var d: Dictionary = niveles_data[i]
 		var comp: bool = bool(d.get("completado", false))
 		var fila := HBoxContainer.new()
@@ -1597,7 +1598,7 @@ func _construir_panel_resumen(capa: CanvasLayer) -> void:
 
 	var fila_tot := HBoxContainer.new()
 	var l_tot_k := Label.new()
-	l_tot_k.text = "Puntuación acumulada (%d/4 niveles)" % completados
+	l_tot_k.text = "Puntuación acumulada (%d/5 niveles)" % completados
 	l_tot_k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_aplicar_fuente(l_tot_k, 14, "bold", COLOR_CIRUELA, false)
 	fila_tot.add_child(l_tot_k)
@@ -1608,12 +1609,14 @@ func _construir_panel_resumen(capa: CanvasLayer) -> void:
 	fila_tot.add_child(l_tot_v)
 	lista_box.add_child(fila_tot)
 
-	# Secretos descubiertos (Espejo N1 + Geoda N3)
+	# Secretos descubiertos (Espejo N1 + Geoda N3 + Camerino N5)
 	var secretos_nombres: Array[String] = []
 	if bool(niveles_data[0].get("secreto", false)):
 		secretos_nombres.append("Espejo Boutique (N1)")
 	if bool(niveles_data[2].get("secreto", false)):
 		secretos_nombres.append("Geoda Púrpura Eterna (N3)")
+	if bool(niveles_data[4].get("secreto", false)):
+		secretos_nombres.append("Camerino Estrella (N5)")
 
 	var fila_sec := HBoxContainer.new()
 	fila_sec.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1626,9 +1629,9 @@ func _construir_panel_resumen(capa: CanvasLayer) -> void:
 	))
 	var l_sec := Label.new()
 	if secretos_nombres.size() > 0:
-		l_sec.text = "Secretos (%d/2): %s" % [secretos_nombres.size(), "  ·  ".join(secretos_nombres)]
+		l_sec.text = "Secretos (%d/3): %s" % [secretos_nombres.size(), "  ·  ".join(secretos_nombres)]
 	else:
-		l_sec.text = "Secretos (0/2): busca el Espejo del N1 y la Geoda del N3"
+		l_sec.text = "Secretos (0/3): busca el Espejo N1, la Geoda N3 y el Tocador N5"
 	_aplicar_fuente(l_sec, 13, "bold", Color(0.58, 0.36, 0.10, 1.0), false)
 	fila_sec.add_child(l_sec)
 

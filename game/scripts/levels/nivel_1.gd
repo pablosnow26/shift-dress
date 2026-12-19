@@ -24,6 +24,8 @@ func _ready() -> void:
 	if EstadoPartida.pendiente_iris_entrada:
 		EstadoPartida.pendiente_iris_entrada = false
 		_reproducir_apertura_iris_probador()
+	elif EstadoPartida.tiene_penalizacion(scene_file_path):
+		_reproducir_fade_entrada_respawn()
 
 	if puerta_salida != null:
 		if destino_salida_camara != null:
@@ -95,6 +97,25 @@ func _reproducir_apertura_iris_probador() -> void:
 		tw.tween_property(camara, "global_position", Vector2(640.0, 360.0), 1.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tw.tween_property(camara, "zoom", Vector2(0.95, 0.95), 1.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(capa):
+			capa.queue_free()
+	)
+
+
+func _reproducir_fade_entrada_respawn() -> void:
+	var capa := CanvasLayer.new()
+	capa.layer = 20
+	add_child(capa)
+
+	var velo := ColorRect.new()
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.color = Color(0.06, 0.03, 0.10, 1.0)
+	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa.add_child(velo)
+
+	var tw := create_tween()
+	tw.tween_property(velo, "color:a", 0.0, 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void:
 		if is_instance_valid(capa):
 			capa.queue_free()
 	)

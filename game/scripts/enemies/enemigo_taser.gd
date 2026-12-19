@@ -350,7 +350,8 @@ func _iniciar_carga_taser() -> void:
 	_tiempo_carga = 0.0
 	velocity = Vector2.ZERO
 	_actualizar_cartel_npc("⚡", Color(0.18, 0.66, 0.94, 0.98), true)
-	_notificar_alerta_hud(3, "⚡ ¡TÁSER CARGANDO! ¡CÚBRETE!")
+	# Mantenemos nivel 2 durante la carga para no silenciar de golpe la música si el jugador se cubre
+	_notificar_alerta_hud(2, "⚡ ¡TÁSER CARGANDO! ¡CÚBRETE!")
 	if particulas_chispas != null:
 		particulas_chispas.emitting = true
 

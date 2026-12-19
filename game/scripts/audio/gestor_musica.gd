@@ -34,6 +34,10 @@ const RUTAS_MUSICA: Dictionary = {
 	"santuario_templo": "res://assets/audio/music/bgm_santuario.wav",
 	"santuario_epico": "res://assets/audio/music/bgm_santuario_epico.wav",
 	"santuario_caverna": "res://assets/audio/music/bgm_cavernas_comp.wav",
+	# Backstage — Nivel 5 (3 variantes)
+	"backstage_swing": "res://assets/audio/music/bgm_backstage.wav",
+	"backstage_bossa": "res://assets/audio/music/bgm_boutique_bossa.wav",
+	"backstage_clasica": "res://assets/audio/music/bgm_boutique_comp.wav",
 	# Persecución IA (8 compases fluidos)
 	"persecucion_boutique": "res://assets/audio/music/bgm_persecucion_boutique.wav",
 	"persecucion_golem": "res://assets/audio/music/bgm_persecucion_golem.wav",
@@ -62,6 +66,11 @@ const VARIANTES_POR_ZONA: Dictionary = {
 		{"clave": "santuario_templo", "nombre": "A · Templo Frigio", "desc": "Místico con arpa"},
 		{"clave": "santuario_epico", "nombre": "B · Rito Guardián", "desc": "Cuerdas épicas"},
 		{"clave": "santuario_caverna", "nombre": "C · Ecos del Abismo", "desc": "Atmósfera arcana profunda"}
+	],
+	"backstage": [
+		{"clave": "backstage_swing", "nombre": "A · Swing Bastidores", "desc": "Cabaret teatral enérgico"},
+		{"clave": "backstage_bossa", "nombre": "B · Bossa Camerino", "desc": "Cálido entre focos"},
+		{"clave": "backstage_clasica", "nombre": "C · Salón de Gala", "desc": "Antesala elegante"}
 	]
 }
 
@@ -79,7 +88,8 @@ static var _preferencia_zona: Dictionary = {
 	"menu": "menu_gala",
 	"boutique": "boutique_swing",
 	"caverna": "caverna_cristal",
-	"santuario": "santuario_templo"
+	"santuario": "santuario_templo",
+	"backstage": "backstage_swing"
 }
 
 var _deck_a: AudioStreamPlayer = null
@@ -208,14 +218,18 @@ static func _obtener_stream_bucle(clave: String) -> AudioStream:
 	if stream is AudioStreamWAV:
 		var wav: AudioStreamWAV = (stream as AudioStreamWAV).duplicate() as AudioStreamWAV
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		var bytes_por_muestra: int = 4 if wav.stereo else 2
-		var total_muestras: int = int(wav.data.size() / bytes_por_muestra)
+		var total_muestras: int = 0
+		if wav.mix_rate > 0 and wav.get_length() > 0.0:
+			total_muestras = int(round(wav.get_length() * float(wav.mix_rate)))
+		else:
+			var bytes_por_muestra: int = 4 if wav.stereo else 2
+			total_muestras = int(wav.data.size() / bytes_por_muestra)
 		wav.loop_begin = 0
 		if LOOP_BEGIN_SEGUNDOS.has(clave) and wav.mix_rate > 0:
 			var inicio_bucle: int = int(round(float(LOOP_BEGIN_SEGUNDOS[clave]) * float(wav.mix_rate)))
 			if inicio_bucle > 0 and inicio_bucle < total_muestras - 1024:
 				wav.loop_begin = inicio_bucle
-		if wav.data.size() > bytes_por_muestra:
+		if total_muestras > 1:
 			wav.loop_end = total_muestras
 		_cache_streams[clave] = wav
 		return wav

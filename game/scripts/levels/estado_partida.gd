@@ -155,7 +155,7 @@ static func _asegurar_progreso_cargado() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(RUTA_GUARDADO_PROGRESO) != OK:
 		return
-	for n in range(1, 5):
+	for n in range(1, 6):
 		var sec: String = "nivel_%d" % n
 		if cfg.has_section(sec):
 			_progreso_niveles[n] = {
@@ -215,7 +215,7 @@ static func obtener_resumen_global() -> Dictionary:
 	var completados: int = 0
 	var secretos: int = 0
 	var puntuacion_total: int = 0
-	for n in range(1, 5):
+	for n in range(1, 6):
 		var d: Dictionary = obtener_progreso_nivel(n)
 		if bool(d.get("completado", false)):
 			completados += 1
@@ -224,7 +224,7 @@ static func obtener_resumen_global() -> Dictionary:
 		puntuacion_total += int(d.get("puntuacion", 0))
 	return {
 		"completados": completados,
-		"total_niveles": 4,
+		"total_niveles": 5,
 		"secretos": secretos,
 		"puntuacion_total": puntuacion_total
 	}

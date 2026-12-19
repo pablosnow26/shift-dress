@@ -26,7 +26,8 @@ const NOMBRES_NIVEL: Dictionary = {
 	1: "La Boutique",
 	2: "El Taller de la Modista",
 	3: "Cavernas de Tintes",
-	4: "Santuario del Gólem"
+	4: "Santuario del Gólem",
+	5: "Backstage de la Gala"
 }
 
 @export var numero_nivel: int = 1
@@ -268,6 +269,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _en_transicion_escena:
+		return
+	if vestido != null and "_en_derrota" in vestido and bool(vestido._en_derrota):
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_M:
@@ -722,12 +725,18 @@ func actualizar_alerta_enemigo(nivel_alerta: int, texto_personalizado: String = 
 	match nivel_alerta:
 		0:
 			if texto == "":
-				texto = "✂️ Modista: Patrullando"
+				if numero_nivel == 5:
+					texto = "🧹 Aspiradora: Patrullando"
+				else:
+					texto = "✂️ Modista: Patrullando"
 			color_borde = Color(0.68, 0.48, 0.58, 0.92)
 			color_texto = COLOR_TEXTO_NORMAL
 		1:
 			if texto == "":
-				texto = "[?] Modista: Buscando..."
+				if numero_nivel == 5:
+					texto = "[?] Aspiradora: Buscando..."
+				else:
+					texto = "[?] Modista: Buscando..."
 			color_borde = COLOR_AMARILLO.darkened(0.1)
 			color_texto = Color(0.58, 0.38, 0.08, 1.0)
 		2:

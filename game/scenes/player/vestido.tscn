@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://uvkfwnsup5ys"]
 
 [ext_resource type="Script" path="res://scripts/player/vestido.gd" id="1_3227e"]
 [ext_resource type="Texture2D" path="res://assets/textures/jugador/Vestido lavanda con lazo y volantes.png" id="2_ojbs6"]

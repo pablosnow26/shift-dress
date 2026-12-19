@@ -4,4 +4,4 @@
 
 [node name="CinematicaPortalGala" type="Node2D"]
 script = ExtResource("1_portal")
-escena_destino = "res://scenes/cinematics/cinematica_final.tscn"
+escena_destino = "res://scenes/cinematics/cinematica_lore_backstage.tscn"
