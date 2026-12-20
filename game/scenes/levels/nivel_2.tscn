@@ -310,34 +310,6 @@ color_ramp = SubResource("GradientTexture1D_meta_ramp")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zona_espejo"]
 size = Vector2(130, 150)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ql73s"]
-bg_color = Color(1, 0.95686275, 0.90588236, 0.98)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.6627451, 0.40392157, 0.5372549, 0.9)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0.2, 0.08, 0.14, 0.32)
-shadow_size = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v0s4m"]
-bg_color = Color(0.6627451, 0.40392157, 0.5372549, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oeq8l"]
-bg_color = Color(0.8745098, 0.7254902, 0.7882353, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [node name="Nivel 2" type="Node2D"]
 script = ExtResource("1_7h30g")
 
@@ -718,86 +690,7 @@ text = "Manchar el vestido reduce su integridad."
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="Victoria" type="Panel" parent="HUD"]
-process_mode = 3
-offset_left = 420.0
-offset_top = 187.0
-offset_right = 860.0
-offset_bottom = 533.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_ql73s")
-
-[node name="Titulo" type="Label" parent="HUD/Victoria"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 416.0
-offset_bottom = 68.0
-theme_override_colors/font_color = Color(0.4392157, 0.23137255, 0.33333334, 1)
-theme_override_font_sizes/font_size = 30
-text = "¡Nivel completado!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Puntuacion" type="Label" parent="HUD/Victoria"]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 78.0
-offset_right = 416.0
-offset_bottom = 112.0
-theme_override_colors/font_color = Color(0.4392157, 0.23137255, 0.33333334, 1)
-theme_override_font_sizes/font_size = 22
-text = "Integridad final: 100%"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="InsigniaSecreto" type="PanelContainer" parent="HUD/Victoria"]
-visible = false
-layout_mode = 0
-offset_left = 44.0
-offset_top = 122.0
-offset_right = 396.0
-offset_bottom = 160.0
-
-[node name="Margen" type="MarginContainer" parent="HUD/Victoria/InsigniaSecreto"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 5
-
-[node name="TextoSecreto" type="Label" parent="HUD/Victoria/InsigniaSecreto/Margen"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.56, 0.37, 0.08, 1)
-theme_override_font_sizes/font_size = 15
-text = "✨ Secreto del espejo descubierto"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
-
-[node name="SiguienteNivel" type="Button" parent="HUD/Victoria"]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 186.0
-offset_right = 360.0
-offset_bottom = 234.0
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_v0s4m")
-text = "Siguiente Nivel"
-
-[node name="Reiniciar" type="Button" parent="HUD/Victoria"]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 252.0
-offset_right = 360.0
-offset_bottom = 300.0
-theme_override_colors/font_color = Color(0.4392157, 0.23137255, 0.33333334, 1)
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_oeq8l")
-text = "Volver a jugar"
-
 [connection signal="body_entered" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_entered"]
 [connection signal="body_exited" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_exited"]
 [connection signal="body_entered" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_entered"]
 [connection signal="body_exited" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_exited"]
-[connection signal="pressed" from="HUD/Victoria/SiguienteNivel" to="HUD" method="_on_siguiente_nivel_pressed"]
-[connection signal="pressed" from="HUD/Victoria/Reiniciar" to="HUD" method="_on_reiniciar_pressed"]

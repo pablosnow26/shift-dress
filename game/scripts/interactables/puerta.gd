@@ -178,6 +178,9 @@ func abrir_y_salir(vestido: Node2D) -> void:
 	if vestido != null:
 		if "puede_moverse" in vestido:
 			vestido.puede_moverse = false
+		if vestido.has_method("apagar_fuego"):
+			vestido.apagar_fuego()
+		vestido.set_meta("invulnerable", true)
 		var dir_norm: Vector2 = direccion_salida.normalized() if direccion_salida.length_squared() > 0.01 else Vector2.RIGHT
 		var tw_vestido: Tween = create_tween()
 		tw_vestido.set_parallel(true)

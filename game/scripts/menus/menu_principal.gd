@@ -392,10 +392,11 @@ func _construir_interfaz_principal() -> void:
 	col.add_child(barra_prog)
 
 	var lbl_prog := Label.new()
-	lbl_prog.text = "Niveles: %d/%d   ·   Secretos: %d   ·   Puntos: %d" % [
+	lbl_prog.text = "Niveles: %d/%d   ·   Secretos: %d/%d   ·   Puntos: %d" % [
 		int(resumen.get("completados", 0)),
 		int(resumen.get("total_niveles", 4)),
 		int(resumen.get("secretos", 0)),
+		int(resumen.get("total_secretos", 2)),
 		int(resumen.get("puntuacion_total", 0))
 	]
 	lbl_prog.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -770,18 +771,18 @@ func _construir_modal_estudio_musica() -> void:
 	_capa_modal_musica = _crear_contenedor_modal()
 	add_child(_capa_modal_musica)
 
-	var tarjeta := _crear_panel_modal(1120.0, 628.0)
+	var tarjeta := _crear_panel_modal(1120.0, 668.0)
 	_capa_modal_musica.add_child(tarjeta)
 
 	var margen := MarginContainer.new()
-	margen.add_theme_constant_override("margin_left", 30)
-	margen.add_theme_constant_override("margin_right", 30)
-	margen.add_theme_constant_override("margin_top", 22)
-	margen.add_theme_constant_override("margin_bottom", 22)
+	margen.add_theme_constant_override("margin_left", 28)
+	margen.add_theme_constant_override("margin_right", 28)
+	margen.add_theme_constant_override("margin_top", 16)
+	margen.add_theme_constant_override("margin_bottom", 16)
 	tarjeta.add_child(margen)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
+	vbox.add_theme_constant_override("separation", 8)
 	margen.add_child(vbox)
 
 	var cab := HBoxContainer.new()
@@ -812,7 +813,8 @@ func _construir_modal_estudio_musica() -> void:
 		{"id": "menu", "titulo": "PORTADA", "color": COLOR_ORO},
 		{"id": "boutique", "titulo": "NIVELES 1–2 · BOUTIQUE Y TALLER", "color": Color(0.94, 0.60, 0.74, 1.0)},
 		{"id": "caverna", "titulo": "NIVEL 3 · CAVERNAS DE TINTES", "color": Color(0.50, 0.80, 1.0, 1.0)},
-		{"id": "santuario", "titulo": "NIVEL 4 · SANTUARIO DEL GÓLEM", "color": COLOR_LAVANDA}
+		{"id": "santuario", "titulo": "NIVEL 4 · SANTUARIO DEL GÓLEM", "color": COLOR_LAVANDA},
+		{"id": "lore", "titulo": "CINEMÁTICAS DE LORE · SANTUARIO Y PORTAL", "color": Color(0.92, 0.80, 0.56, 1.0)}
 	]
 
 	for z in zonas:
@@ -828,19 +830,19 @@ func _construir_modal_estudio_musica() -> void:
 		est.set_corner_radius_all(12)
 		est.content_margin_left = 14.0
 		est.content_margin_right = 14.0
-		est.content_margin_top = 9.0
-		est.content_margin_bottom = 9.0
+		est.content_margin_top = 7.0
+		est.content_margin_bottom = 7.0
 		fila.add_theme_stylebox_override("panel", est)
 		vbox.add_child(fila)
 
 		var vb_f := VBoxContainer.new()
-		vb_f.add_theme_constant_override("separation", 7)
+		vb_f.add_theme_constant_override("separation", 5)
 		fila.add_child(vb_f)
 
 		var l_z := Label.new()
 		l_z.text = str(z["titulo"])
 		l_z.add_theme_font_override("font", _fuente_ui_bold)
-		l_z.add_theme_font_size_override("font_size", 13)
+		l_z.add_theme_font_size_override("font_size", 12)
 		l_z.add_theme_color_override("font_color", z["color"] as Color)
 		vb_f.add_child(l_z)
 
@@ -854,7 +856,7 @@ func _construir_modal_estudio_musica() -> void:
 			var b_op := Button.new()
 			b_op.text = "%s\n%s" % [str(v["nombre"]), str(v["desc"])]
 			b_op.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b_op.custom_minimum_size = Vector2(0.0, 50.0)
+			b_op.custom_minimum_size = Vector2(0.0, 44.0)
 			b_op.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			b_op.add_theme_font_override("font", _fuente_ui_bold)
 			b_op.add_theme_font_size_override("font_size", 12)
@@ -874,10 +876,10 @@ func _construir_modal_estudio_musica() -> void:
 		{"clave": "prologo", "txt": "Prólogo"},
 		{"clave": "cine_taller", "txt": "Cine Taller"},
 		{"clave": "cine_ascensor", "txt": "Ascensor"},
-		{"clave": "cine_santuario", "txt": "Lore N4"},
 		{"clave": "persecucion_boutique", "txt": "Fuga Boutique"},
 		{"clave": "persecucion_golem", "txt": "Fuga Gólem"},
-		{"clave": "gala_final", "txt": "Gala Final"}
+		{"clave": "gala_final", "txt": "Gala 2D"},
+		{"clave": "final_3d", "txt": "Gala 3D"}
 	]:
 		var cl: String = str(cine_info["clave"])
 		var bc := _crear_boton_couture(str(cine_info["txt"]), "play", false, 0.0, 36.0, true, 12)
@@ -1195,7 +1197,8 @@ func _refrescar_botones_estudio_musica() -> void:
 		GestorMusica.obtener_variante_zona("menu"),
 		GestorMusica.obtener_variante_zona("boutique"),
 		GestorMusica.obtener_variante_zona("caverna"),
-		GestorMusica.obtener_variante_zona("santuario")
+		GestorMusica.obtener_variante_zona("santuario"),
+		GestorMusica.obtener_variante_zona("lore")
 	]
 	for clave_v in _botones_variante_musica.keys():
 		var b: Button = _botones_variante_musica[clave_v] as Button

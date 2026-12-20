@@ -527,24 +527,24 @@ func _actualizar_cono_vision(viendo_vestido: bool) -> void:
 		puntos_borde.append(Vector2.ZERO)
 		borde_cono.points = puntos_borde
 
-	# Color del cono según estado (ámbar tranquilo -> rojo persecución -> gris tenue en enfriamiento)
+	# Color del cono según estado (ámbar-naranja vivo en patrulla -> naranja intenso buscando -> rojo en persecución)
 	if _tiempo_enfriamiento > 0.0:
-		cono_vision.color = Color(0.76, 0.68, 0.75, 0.08)
+		cono_vision.color = Color(0.76, 0.68, 0.75, 0.10)
 		if borde_cono != null:
-			borde_cono.default_color = Color(0.76, 0.68, 0.75, 0.18)
+			borde_cono.default_color = Color(0.76, 0.68, 0.75, 0.22)
 	elif estado_actual == Estado.PERSECUCION and viendo_vestido:
-		var pulso: float = 0.24 + 0.08 * (0.5 + 0.5 * sin(_tiempo_anim * 10.0))
-		cono_vision.color = Color(0.92, 0.20, 0.28, pulso)
+		var pulso: float = 0.34 + 0.10 * (0.5 + 0.5 * sin(_tiempo_anim * 10.0))
+		cono_vision.color = Color(0.96, 0.16, 0.24, pulso)
 		if borde_cono != null:
-			borde_cono.default_color = Color(0.95, 0.26, 0.34, 0.55)
-	elif estado_actual == Estado.PERSECUCION:
-		cono_vision.color = Color(0.95, 0.60, 0.18, 0.21)
+			borde_cono.default_color = Color(1.0, 0.22, 0.30, 0.88)
+	elif estado_actual == Estado.PERSECUCION or estado_actual == Estado.INVESTIGANDO:
+		cono_vision.color = Color(1.0, 0.44, 0.06, 0.38)
 		if borde_cono != null:
-			borde_cono.default_color = Color(0.95, 0.60, 0.18, 0.45)
+			borde_cono.default_color = Color(1.0, 0.34, 0.04, 0.88)
 	else:
-		cono_vision.color = Color(1.0, 0.87, 0.38, 0.18)
+		cono_vision.color = Color(1.0, 0.68, 0.08, 0.34)
 		if borde_cono != null:
-			borde_cono.default_color = Color(0.95, 0.76, 0.25, 0.36)
+			borde_cono.default_color = Color(1.0, 0.52, 0.04, 0.80)
 
 
 func _actualizar_animacion_visual(delta: float, en_marcha: bool) -> void:

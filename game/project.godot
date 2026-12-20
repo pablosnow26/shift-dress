@@ -49,9 +49,8 @@ reiniciar={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+textures/default_filters/anisotropic_filtering_level=4
 anti_aliasing/quality/msaa_2d=2
 anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/use_debanding=true
-lights_and_shadows/positional_shadow/atlas_size=4096
-textures/default_filters/anisotropic_filtering_level=4
 environment/defaults/default_clear_color=Color(0.14509805, 0.10980392, 0.09411765, 1)

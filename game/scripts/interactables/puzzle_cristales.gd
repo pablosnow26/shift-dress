@@ -15,6 +15,22 @@ var completado: bool = false
 
 
 func _ready() -> void:
+	var ruta: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+	if EstadoPartida.es_puzzle_resuelto(ruta) or EstadoPartida.tiene_meta_completada(ruta):
+		completado = true
+		progreso = orden.size()
+		for cristal in get_children():
+			var sp: Sprite2D = cristal.get_node_or_null("Sprite2D") as Sprite2D
+			if sp != null:
+				sp.modulate = Color(1.5, 1.5, 1.5, 1.0)
+			var burbuja: Node = cristal.get_node_or_null("BurbujaInteraccion")
+			if burbuja != null and burbuja.has_method("establecer_cerca"):
+				burbuja.establecer_cerca(false)
+		var escena: Node = get_parent()
+		var puerta: Node = escena.get_node_or_null("PuertaPuzzle") if escena != null else null
+		if puerta != null and is_instance_valid(puerta):
+			puerta.queue_free()
+		return
 	reiniciar_cristales()
 
 
@@ -56,6 +72,8 @@ func activar_cristal(cristal: Node) -> void:
 
 		if progreso == orden.size():
 			completado = true
+			var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+			EstadoPartida.registrar_puzzle_resuelto(ruta_nivel)
 			_abrir_reja_con_paneo(hud)
 		elif hud != null and hud.has_method("mostrar_aviso_flotante"):
 			hud.mostrar_aviso_flotante(

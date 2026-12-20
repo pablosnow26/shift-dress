@@ -163,6 +163,12 @@ func _configurar_navegacion_tienda() -> void:
 	visor.name = "VisorNavMeshIA"
 	visor.configurar(region_navegacion)
 	add_child(visor)
+	if activar_generacion_procedural and spawn_entrada != null and maniqui_area != null and puerta_salida != null:
+		visor.configurar_verificacion_pcg(
+			spawn_entrada.global_position,
+			maniqui_area.global_position,
+			puerta_salida.global_position
+		)
 
 
 func _on_meta_completada(_integridad_final: int) -> void:

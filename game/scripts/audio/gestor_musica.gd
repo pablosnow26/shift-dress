@@ -18,6 +18,7 @@ const RUTAS_MUSICA: Dictionary = {
 	"prologo": "res://assets/audio/music/bgm_prologo.wav",
 	"cine_taller": "res://assets/audio/music/bgm_cinematica_comp.wav",
 	"cine_ascensor": "res://assets/audio/music/bgm_cine_ascensor.wav",
+	"lore_nocturno": "res://assets/audio/music/bgm_cine_lore_nocturno.wav",
 	"cine_santuario": "res://assets/audio/music/bgm_cine_santuario.wav",
 	"gala_final": "res://assets/audio/music/bgm_final_comp.wav",
 	"final_3d": "res://assets/audio/music/bgm_final_3d_climax.wav",
@@ -62,6 +63,10 @@ const VARIANTES_POR_ZONA: Dictionary = {
 		{"clave": "santuario_templo", "nombre": "A · Templo Frigio", "desc": "Místico con arpa"},
 		{"clave": "santuario_epico", "nombre": "B · Rito Guardián", "desc": "Cuerdas épicas"},
 		{"clave": "santuario_caverna", "nombre": "C · Ecos del Abismo", "desc": "Atmósfera arcana profunda"}
+	],
+	"lore": [
+		{"clave": "lore_nocturno", "nombre": "A · Nocturno de Seda", "desc": "Piano de fieltro, chelo y arpa (36 s)"},
+		{"clave": "cine_santuario", "nombre": "B · Crónica Arcana", "desc": "Tema místico original del santuario"}
 	]
 }
 
@@ -69,7 +74,7 @@ const DB_SILENCIO: float = -48.0
 const DB_ATENUACION_PAUSA: float = -7.5
 const GRACIA_SALIDA_PERSECUCION: float = 1.65
 const LOOP_BEGIN_SEGUNDOS: Dictionary = {
-	"final_3d": 3.40
+	"final_3d": 2.40
 }
 
 static var _instancia: GestorMusica = null
@@ -79,7 +84,8 @@ static var _preferencia_zona: Dictionary = {
 	"menu": "menu_gala",
 	"boutique": "boutique_swing",
 	"caverna": "caverna_cristal",
-	"santuario": "santuario_templo"
+	"santuario": "santuario_templo",
+	"lore": "lore_nocturno"
 }
 
 var _deck_a: AudioStreamPlayer = null
@@ -208,14 +214,16 @@ static func _obtener_stream_bucle(clave: String) -> AudioStream:
 	if stream is AudioStreamWAV:
 		var wav: AudioStreamWAV = (stream as AudioStreamWAV).duplicate() as AudioStreamWAV
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		var bytes_por_muestra: int = 4 if wav.stereo else 2
-		var total_muestras: int = int(wav.data.size() / bytes_por_muestra)
+		var total_muestras: int = int(round(wav.get_length() * float(wav.mix_rate)))
+		if total_muestras <= 0:
+			var bytes_por_muestra: int = 4 if wav.stereo else 2
+			total_muestras = int(wav.data.size() / bytes_por_muestra)
 		wav.loop_begin = 0
 		if LOOP_BEGIN_SEGUNDOS.has(clave) and wav.mix_rate > 0:
 			var inicio_bucle: int = int(round(float(LOOP_BEGIN_SEGUNDOS[clave]) * float(wav.mix_rate)))
 			if inicio_bucle > 0 and inicio_bucle < total_muestras - 1024:
 				wav.loop_begin = inicio_bucle
-		if wav.data.size() > bytes_por_muestra:
+		if total_muestras > 0:
 			wav.loop_end = total_muestras
 		_cache_streams[clave] = wav
 		return wav

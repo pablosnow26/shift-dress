@@ -302,7 +302,7 @@ func rotar_sobre_pivote(pivote: Marker2D, angulo: float) -> bool:
 
 
 func recibir_dano(cantidad: int, es_fuego: bool = false) -> void:
-	if cantidad <= 0 or integridad <= 0:
+	if cantidad <= 0 or integridad <= 0 or bool(get_meta("invulnerable", false)):
 		return
 
 	integridad = max(0, integridad - cantidad)

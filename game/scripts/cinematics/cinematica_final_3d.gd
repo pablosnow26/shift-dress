@@ -77,8 +77,6 @@ var _tween_camara: Tween = null
 
 # Interfaz 2D (CanvasLayer)
 var _capa_ui: CanvasLayer = null
-var _velo_entrada_editorial: Control = null
-var _contenido_editorial: Control = null
 var _telon: ColorRect = null
 var _barra_sup: Control = null
 var _barra_inf: Control = null
@@ -109,7 +107,7 @@ func _ready() -> void:
 	GestorMusica.establecer_silencio_evento(false)
 	GestorMusica.establecer_persecucion(false, "", true)
 
-	var res_glob: Dictionary = EstadoPartida.obtener_resumen_global()
+	var res_glob: Dictionary = EstadoPartida.obtener_resumen_final()
 	_tiene_secretos = int(res_glob.get("secretos", 0)) > 0
 	_intensidad_purpura_actual = 0.24 if _tiene_secretos else 0.0
 
@@ -144,12 +142,6 @@ func _process(delta: float) -> void:
 		var piv: Node3D = item["pivote"] as Node3D
 		if piv != null and is_instance_valid(piv):
 			piv.rotation.z = float(item["base_z"]) + sin(_tiempo * float(item["freq"]) + float(item["fase"])) * 0.032
-
-	# Flashes fotográficos sutiles desde la platea
-	_timer_flash_pub -= delta
-	if _timer_flash_pub <= 0.0 and not _transicion_en_curso:
-		_timer_flash_pub = randf_range(1.1, 2.6)
-		_lanzar_flash_publico_3d()
 
 	# Modo interactivo 360°: teclado + suavizado de órbita + giro automático si no se toca
 	if _interactivo_activo and not _transicion_en_curso:
@@ -896,42 +888,31 @@ func _iniciar_coreografia_3d(con_crescendo_intro: bool = true) -> void:
 	_aplicar_camara_orbita()
 
 	if con_crescendo_intro:
-		# Garantizamos silencio limpio durante los 4 fotogramas de compilación D3D12 (cero tirones de audio)
-		GestorMusica.detener(0.18)
+		# Entrada épica desde NEGRO puro: compilación D3D12 oculta en oscuridad + crescendo sinfónico limpio
+		GestorMusica.detener(0.16)
 		GestorSFX.detener_todos()
-		if _velo_entrada_editorial != null:
-			_velo_entrada_editorial.visible = true
-			_velo_entrada_editorial.modulate.a = 1.0
-		if _contenido_editorial != null:
-			_contenido_editorial.modulate.a = 0.0
+		if _telon != null:
+			_telon.color = Color(0.015, 0.008, 0.025, 1.0)
 
-		for _f in range(4):
+		for _f in range(3):
 			await get_tree().process_frame
 			if mi_id != _id_secuencia or not is_inside_tree():
 				return
 
-		# Ahora, con GPU y audio 100% estables, entra UNA sola vez la tarjeta editorial + el crescendo sinfónico
-		GestorMusica.reproducir("final_3d", -7.5, 0.22)
-		if _contenido_editorial != null:
-			var tw_txt: Tween = create_tween()
-			tw_txt.tween_property(_contenido_editorial, "modulate:a", 1.0, 0.65).set_trans(Tween.TRANS_SINE)
+		# Comienza el crescendo grave en la oscuridad del teatro (0.00s -> 2.40s)
+		GestorMusica.reproducir("final_3d", -7.5, 0.25)
 
-		# Acompañamos el ascenso grave -> clímax (0.00s -> 3.40s) y disolvemos el velo justo al estallar la orquesta
-		await get_tree().create_timer(3.15).timeout
+		await get_tree().create_timer(1.75).timeout
 		if mi_id != _id_secuencia or not _en_coreografia or not is_inside_tree():
 			return
 
-		if _velo_entrada_editorial != null:
+		if _telon != null:
 			var tw_fl: Tween = create_tween()
-			tw_fl.tween_property(_velo_entrada_editorial, "modulate:a", 0.0, 1.05).set_trans(Tween.TRANS_SINE)
-			tw_fl.tween_callback(func() -> void:
-				if is_instance_valid(_velo_entrada_editorial):
-					_velo_entrada_editorial.visible = false
-			)
+			tw_fl.tween_property(_telon, "color:a", 0.0, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	else:
-		# Al pulsar "Planos [C]" repetimos la coreografía sin repetir la pantalla de transición ni cortar el himno
-		if _velo_entrada_editorial != null:
-			_velo_entrada_editorial.visible = false
+		# Al pulsar "Planos [C]" repetimos la coreografía sin cortar el himno
+		if _telon != null:
+			_telon.color.a = 0.0
 		GestorMusica.reproducir("final_3d", -7.5, 0.35)
 
 	# --- PLANO 1 (0.0 -> 2.9s): Travellin ascendente desde los 10 pliegues hasta el broche y lazo ---
@@ -1025,14 +1006,10 @@ func _finalizar_coreografia_a_interactivo(inmediato: bool) -> void:
 	if _tween_camara != null and _tween_camara.is_valid():
 		_tween_camara.kill()
 
-	# Si el jugador saltó durante el velo editorial / crescendo, disolver el velo y asegurar el himno 3D
-	if _velo_entrada_editorial != null and _velo_entrada_editorial.visible:
+	# Si el jugador saltó durante el telón negro inicial, descubrir inmediatamente el escenario 3D
+	if _telon != null and _telon.color.a > 0.01:
 		var tw_v: Tween = create_tween()
-		tw_v.tween_property(_velo_entrada_editorial, "modulate:a", 0.0, 0.35)
-		tw_v.tween_callback(func() -> void:
-			if is_instance_valid(_velo_entrada_editorial):
-				_velo_entrada_editorial.visible = false
-		)
+		tw_v.tween_property(_telon, "color:a", 0.0, 0.35)
 	GestorMusica.reproducir("final_3d", -7.5, 0.35)
 
 	_cam_yaw = wrapf(_cam_yaw, -PI, PI)
@@ -1166,6 +1143,8 @@ func _repetir_coreografia_3d() -> void:
 
 func _lanzar_flash_publico_3d() -> void:
 	if _luz_flash_pub == null:
+		return
+	if _telon != null and _telon.color.a > 0.25:
 		return
 	var ang: float = randf_range(-1.3, 1.3)
 	_luz_flash_pub.position = Vector3(sin(ang) * 4.4, randf_range(1.2, 2.5), cos(ang) * 4.4)
@@ -1328,101 +1307,9 @@ func _construir_ui_overlay() -> void:
 	# 4. Tarjeta izquierda de Resumen de Campaña (Alta Costura)
 	_construir_panel_resumen(_capa_ui)
 
-	# 5. Velo editorial único claro champán-marfil (el texto entra suavemente tras el warm-up)
-	_velo_entrada_editorial = Control.new()
-	_velo_entrada_editorial.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_velo_entrada_editorial.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_capa_ui.add_child(_velo_entrada_editorial)
-
-	var fondo_ve := ColorRect.new()
-	fondo_ve.color = Color(0.992, 0.962, 0.905, 1.0)
-	fondo_ve.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_velo_entrada_editorial.add_child(fondo_ve)
-
-	_contenido_editorial = Control.new()
-	_contenido_editorial.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_contenido_editorial.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_contenido_editorial.modulate.a = 0.0
-	_velo_entrada_editorial.add_child(_contenido_editorial)
-
-	var marco_ve_ext := Panel.new()
-	marco_ve_ext.set_anchors_preset(Control.PRESET_FULL_RECT)
-	marco_ve_ext.offset_left = 36.0
-	marco_ve_ext.offset_top = 36.0
-	marco_ve_ext.offset_right = -36.0
-	marco_ve_ext.offset_bottom = -36.0
-	var est_mve := StyleBoxFlat.new()
-	est_mve.bg_color = Color(1.0, 0.985, 0.955, 0.45)
-	est_mve.border_color = Color(0.84, 0.65, 0.28, 0.72)
-	est_mve.set_border_width_all(2)
-	est_mve.set_corner_radius_all(18)
-	marco_ve_ext.add_theme_stylebox_override("panel", est_mve)
-	_contenido_editorial.add_child(marco_ve_ext)
-
-	var marco_ve_int := Panel.new()
-	marco_ve_int.set_anchors_preset(Control.PRESET_FULL_RECT)
-	marco_ve_int.offset_left = 48.0
-	marco_ve_int.offset_top = 48.0
-	marco_ve_int.offset_right = -48.0
-	marco_ve_int.offset_bottom = -48.0
-	var est_mvi := StyleBoxFlat.new()
-	est_mvi.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	est_mvi.border_color = Color(0.84, 0.65, 0.28, 0.36)
-	est_mvi.set_border_width_all(1)
-	est_mvi.set_corner_radius_all(12)
-	marco_ve_int.add_theme_stylebox_override("panel", est_mvi)
-	_contenido_editorial.add_child(marco_ve_int)
-
-	var cen_ve := CenterContainer.new()
-	cen_ve.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_contenido_editorial.add_child(cen_ve)
-
-	var vb_ve := VBoxContainer.new()
-	vb_ve.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb_ve.add_theme_constant_override("separation", 12)
-	cen_ve.add_child(vb_ve)
-
-	var fila_ve_e := HBoxContainer.new()
-	fila_ve_e.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila_ve_e.add_theme_constant_override("separation", 10)
-	vb_ve.add_child(fila_ve_e)
-	fila_ve_e.add_child(IconoVectorial.crear("rombo", 12.0, Color(0.76, 0.52, 0.14, 1.0)))
-	var lbl_ve_e := Label.new()
-	lbl_ve_e.text = "CLÍMAX DE LA GRAN GALA  ·  ALTA COSTURA"
-	_aplicar_fuente(lbl_ve_e, 13, "bold", Color(0.68, 0.44, 0.12, 1.0), false)
-	fila_ve_e.add_child(lbl_ve_e)
-	fila_ve_e.add_child(IconoVectorial.crear("rombo", 12.0, Color(0.76, 0.52, 0.14, 1.0)))
-
-	var lbl_ve_t := Label.new()
-	lbl_ve_t.text = "SHIFT Dress · Exhibición 3D"
-	lbl_ve_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_aplicar_fuente(lbl_ve_t, 44, "serif", Color(0.28, 0.11, 0.26, 1.0), false)
-	vb_ve.add_child(lbl_ve_t)
-
-	var fila_ve_d := HBoxContainer.new()
-	fila_ve_d.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila_ve_d.add_theme_constant_override("separation", 12)
-	vb_ve.add_child(fila_ve_d)
-	var lin_vl := ColorRect.new()
-	lin_vl.custom_minimum_size = Vector2(120.0, 2.0)
-	lin_vl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	lin_vl.color = Color(0.84, 0.64, 0.24, 0.78)
-	fila_ve_d.add_child(lin_vl)
-	fila_ve_d.add_child(IconoVectorial.crear("estrella", 18.0, Color(0.84, 0.62, 0.18, 1.0)))
-	var lin_vr := ColorRect.new()
-	lin_vr.custom_minimum_size = Vector2(120.0, 2.0)
-	lin_vr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	lin_vr.color = Color(0.84, 0.64, 0.24, 0.78)
-	fila_ve_d.add_child(lin_vr)
-
-	var lbl_ve_s := Label.new()
-	lbl_ve_s.text = "«Los focos convergen en 360° sobre la obra maestra de la pasarela...»"
-	lbl_ve_s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_aplicar_fuente(lbl_ve_s, 19, "italic", Color(0.46, 0.26, 0.42, 0.95), false)
-	vb_ve.add_child(lbl_ve_s)
-
+	# 5. Telón negro teatral (continuidad directa desde el fundido a negro de la portada clara)
 	_telon = ColorRect.new()
-	_telon.color = Color(0.05, 0.02, 0.08, 0.0)
+	_telon.color = Color(0.015, 0.008, 0.025, 1.0)
 	_telon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_telon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_capa_ui.add_child(_telon)
@@ -1462,13 +1349,13 @@ func _construir_panel_resumen(capa: CanvasLayer) -> void:
 	vbox.add_theme_constant_override("separation", 10)
 	margen.add_child(vbox)
 
-	var resumen_global: Dictionary = EstadoPartida.obtener_resumen_global()
+	var resumen_global: Dictionary = EstadoPartida.obtener_resumen_final()
 	var completados: int = int(resumen_global.get("completados", 0))
 	var puntos_totales: int = int(resumen_global.get("puntuacion_total", 0))
 	var suma_int: int = 0
 	var niveles_data: Array[Dictionary] = []
 	for n in range(1, 5):
-		var d: Dictionary = EstadoPartida.obtener_progreso_nivel(n)
+		var d: Dictionary = EstadoPartida.obtener_progreso_resumen_final(n)
 		niveles_data.append(d)
 		if bool(d.get("completado", false)):
 			suma_int += int(d.get("integridad", 0))

@@ -42,14 +42,6 @@ const NOMBRES_NIVEL: Dictionary = {
 @onready var titulo_aviso: Label = get_node_or_null("AvisoFlotante/Margen/VBox/TituloAviso")
 @onready var texto_aviso: Label = get_node_or_null("AvisoFlotante/Margen/VBox/TextoAviso")
 
-@onready var panel_victoria: Panel = $Victoria
-@onready var titulo_victoria: Label = $Victoria/Titulo
-@onready var texto_puntuacion: Label = $Victoria/Puntuacion
-@onready var insignia_secreto: PanelContainer = get_node_or_null("Victoria/InsigniaSecreto")
-@onready var texto_secreto: Label = get_node_or_null("Victoria/InsigniaSecreto/Margen/TextoSecreto")
-@onready var boton_siguiente: Button = $Victoria/SiguienteNivel
-@onready var boton_reiniciar: Button = $Victoria/Reiniciar
-
 var _fuente_bold: SystemFont = null
 var _fuente_regular: SystemFont = null
 var _fuente_serif_bold: SystemFont = null
@@ -111,13 +103,9 @@ var _pos_base_panel: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	panel_victoria.hide()
 	_pos_base_panel = panel_integridad.position
 
 	_inicializar_fuentes()
-
-	if boton_siguiente != null and not boton_siguiente.pressed.is_connected(_on_siguiente_nivel_pressed):
-		boton_siguiente.pressed.connect(_on_siguiente_nivel_pressed)
 
 	# La barra de integridad empieza oculta para lucir el probador y aparece con animación al salir
 	panel_integridad.hide()
@@ -129,6 +117,12 @@ func _ready() -> void:
 
 	_configurar_estilos_boutique()
 	_construir_menu_pausa()
+
+	# Restaurar estado de secreto si ya se descubrió en este nivel antes de un respawn
+	if EstadoPartida.tiene_secreto_nivel(numero_nivel):
+		_secreto_espejo_encontrado = true
+		if _nombre_secreto_encontrado == "":
+			_nombre_secreto_encontrado = "Geoda de la Púrpura Eterna" if numero_nivel == 3 else "Espejo Mágico de la Boutique"
 
 	if vestido != null:
 		_integridad_actual = vestido.integridad
@@ -560,6 +554,7 @@ func registrar_secreto(nombre_secreto: String) -> void:
 	_secreto_espejo_encontrado = true
 	if nombre_secreto != "":
 		_nombre_secreto_encontrado = nombre_secreto
+	EstadoPartida.registrar_secreto_nivel(numero_nivel)
 
 
 func registrar_secreto_espejo() -> void:
@@ -646,11 +641,17 @@ func mostrar_tutorial_pincho_una_vez() -> void:
 
 
 func mostrar_aviso_respawn_penalizado(integridad_inicial: int, intento: int) -> void:
+	var pen: int = EstadoPartida.calcular_penalizacion_intentos(intento)
+	var cuerpo: String
+	if pen > 0:
+		cuerpo = "Reapareces al %d%% y acumulas -%d pts de penalización por caídas. ¡Aprovecha las curaciones!" % [integridad_inicial, pen]
+	else:
+		cuerpo = "Tras perder reapareces al %d%%. A partir del 3.er intento se restarán -%d pts por cada caída." % [integridad_inicial, EstadoPartida.PENALIZACION_POR_CAIDA_EXTRA]
 	mostrar_aviso_flotante(
 		"¡Intento #%d! — Integridad inicial: %d%%" % [intento, integridad_inicial],
-		"Tras perder, vuelves a empezar con el vestido tocado. ¡Aprovecha los jabones y la limpieza!",
+		cuerpo,
 		Color(0.90, 0.50, 0.16, 1.0),
-		4.5
+		5.0
 	)
 
 
@@ -800,8 +801,8 @@ func _crear_panel_alerta() -> void:
 func restaurar_checkpoint_meta(integridad_guardada: int) -> void:
 	_integridad_final_registrada = integridad_guardada
 	mostrar_aviso_flotante(
-		"¡Maniquí ya vestido! (%d%%) — Puerta abierta" % integridad_guardada,
-		"Tu objetivo sigue guardado tras reaparecer. ¡Esquiva a la modista y sal directo por la puerta!",
+		"¡Maniquí ya vestido! — Puerta de salida abierta",
+		"Tu objetivo sigue guardado tras reaparecer. ¡Esquiva los peligros y sal directo por la puerta!",
 		Color(0.24, 0.68, 0.40, 1.0),
 		5.2
 	)
@@ -919,21 +920,15 @@ func mostrar_victoria(integridad: int = -1) -> void:
 		_panel_fuego.hide()
 	if _panel_invis != null:
 		_panel_invis.hide()
-	if panel_victoria != null:
-		panel_victoria.hide()
 
 	var ruta_nivel: String = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
 	var datos_meta: Dictionary = EstadoPartida.obtener_datos_meta(ruta_nivel)
 	var intentos: int = EstadoPartida.obtener_intentos(ruta_nivel)
 
 	var integridad_viva: int = vestido.integridad if (vestido != null and "integridad" in vestido) else _integridad_actual
-	var valor_final: int = integridad
-	if valor_final < 0:
-		# Garantiza coherencia estricta entre la barra del HUD al cruzar la salida y las estrellas/rango
-		if _integridad_final_registrada >= 0:
-			valor_final = mini(_integridad_final_registrada, integridad_viva)
-		else:
-			valor_final = integridad_viva
+	# Usamos siempre la integridad real viva del vestido al cruzar la salida (respeta pócimas/limpiezas
+	# recogidas camino a la puerta y evita quedarse anclado a un valor antiguo más bajo o más alto).
+	var valor_final: int = integridad if integridad >= 0 else integridad_viva
 	valor_final = clampi(valor_final, 0, 100)
 
 	var tex_vestido: Texture2D = null
@@ -948,7 +943,7 @@ func mostrar_victoria(integridad: int = -1) -> void:
 	var estrellas: int = EstadoPartida.calcular_estrellas(valor_final)
 	var puntuacion: int = EstadoPartida.calcular_puntuacion(valor_final, _secreto_espejo_encontrado, intentos)
 
-	EstadoPartida.registrar_victoria_nivel(numero_nivel, valor_final, puntuacion, rango, _secreto_espejo_encontrado)
+	EstadoPartida.registrar_victoria_nivel(numero_nivel, valor_final, puntuacion, rango, _secreto_espejo_encontrado, intentos)
 	EstadoPartida.limpiar_muertes(ruta_nivel)
 
 	GestorSFX.reproducir("victoria", -2.5)
@@ -1171,8 +1166,13 @@ func _mostrar_etiqueta_victoria_couture(integridad_final: int, rango: String, es
 
 	vb_pts.add_child(_crear_fila_desglose("Calidad del tejido (%d%%)" % integridad_final, "+%d pts" % (integridad_final * 10), false))
 	var bono_imp: int = 150 if intentos <= 1 else 0
-	var txt_imp: String = "Sin caídas (1.er intento)" if intentos <= 1 else "Completado en %d intentos" % intentos
-	vb_pts.add_child(_crear_fila_desglose(txt_imp, "+%d pts" % bono_imp if bono_imp > 0 else "0 pts", false))
+	var penalizacion_int: int = EstadoPartida.calcular_penalizacion_intentos(intentos)
+	if intentos <= 1:
+		vb_pts.add_child(_crear_fila_desglose("Sin caídas (1.er intento)", "+%d pts" % bono_imp, false, Color(0.16, 0.52, 0.30, 1.0)))
+	elif penalizacion_int > 0:
+		vb_pts.add_child(_crear_fila_desglose("Penalización (%d intentos)" % intentos, "-%d pts" % penalizacion_int, false, Color(0.76, 0.16, 0.22, 1.0)))
+	else:
+		vb_pts.add_child(_crear_fila_desglose("Completado en %d intentos" % intentos, "0 pts", false))
 
 	if _secreto_espejo_encontrado:
 		vb_pts.add_child(_crear_fila_desglose("★ Secreto descubierto", "+250 pts", false, Color(0.66, 0.42, 0.06, 1.0)))
@@ -1397,8 +1397,6 @@ func _on_siguiente_nivel_pressed() -> void:
 	if escena_siguiente_nivel == "" or not ResourceLoader.exists(escena_siguiente_nivel):
 		return
 	GestorSFX.reproducir("boton", -4.0, 1.05)
-	if boton_siguiente != null:
-		boton_siguiente.disabled = true
 	EstadoPartida.limpiar_muertes(escena_siguiente_nivel)
 	_transicionar_a(escena_siguiente_nivel)
 

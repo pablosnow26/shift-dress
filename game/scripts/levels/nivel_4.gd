@@ -37,6 +37,14 @@ func _ready() -> void:
 	_poblar_tilemaps_santuario()
 	_construir_transicion_bordes_roca()
 	_construir_iluminacion_santuario()
+
+	# Si la reja de los 4 cristales ya se abrió en un intento anterior, la retiramos ANTES de hornear el NavMesh
+	if EstadoPartida.es_puzzle_resuelto(scene_file_path) or EstadoPartida.tiene_meta_completada(scene_file_path):
+		var puerta_puzzle: Node = get_node_or_null("PuertaPuzzle")
+		if puerta_puzzle != null:
+			remove_child(puerta_puzzle)
+			puerta_puzzle.queue_free()
+
 	_configurar_navegacion_santuario()
 	PulidoVisualEscena.aplicar(self, "santuario")
 
@@ -429,6 +437,16 @@ func _ejecutar_entrada_santuario() -> void:
 	if EstadoPartida.tiene_meta_completada(ruta) and hud != null and hud.has_method("restaurar_checkpoint_meta"):
 		var datos_meta: Dictionary = EstadoPartida.obtener_datos_meta(ruta)
 		hud.restaurar_checkpoint_meta(int(datos_meta.get("integridad", vestido.integridad)))
+	elif EstadoPartida.es_puzzle_resuelto(ruta) and EstadoPartida.tiene_penalizacion(ruta) and hud != null and hud.has_method("mostrar_aviso_flotante"):
+		var int_act: int = EstadoPartida.obtener_intentos(ruta)
+		var pen: int = EstadoPartida.calcular_penalizacion_intentos(int_act)
+		var extra_pen: String = (" (-%d pts)" % pen) if pen > 0 else ""
+		hud.mostrar_aviso_flotante(
+			"💎 Reja abierta · Intento #%d (%d%%)%s" % [int_act, vestido.integridad, extra_pen],
+			"Los 4 cristales siguen activos y la reja permanece abierta. ¡Corre directo al maniquí!",
+			Color(0.32, 0.76, 0.56, 1.0),
+			5.4
+		)
 	elif EstadoPartida.tiene_penalizacion(ruta) and hud != null and hud.has_method("mostrar_aviso_respawn_penalizado"):
 		hud.mostrar_aviso_respawn_penalizado(vestido.integridad, EstadoPartida.obtener_intentos(ruta))
 	elif hud != null and hud.has_method("mostrar_aviso_flotante"):

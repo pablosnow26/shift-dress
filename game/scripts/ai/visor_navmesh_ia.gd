@@ -1,16 +1,26 @@
 class_name VisorNavMeshIA
 extends Node2D
 
-## Visor interactivo de Navigation Mesh e IA (tecla F3) para depuración y presentación de la Game Jam.
-## Muestra en tiempo real:
-## - Polígonos de la Navigation Mesh horneada dinámicamente alrededor de muebles/pilares/muros.
-## - Ruta A* actual de cada enemigo (NavigationAgent2D).
-## - Punto objetivo de intercepción predictiva o investigación por ruido/cristal.
-## - Estado actual de la máquina de estados (PATRULLA / INVESTIGANDO / INTERCEPTANDO / CARGANDO).
+## Visor interactivo de Navigation Mesh, FSM y Verificación PCG (tecla F3) para depuración y presentación.
+## Muestra en tiempo real los conceptos clave de IA aplicada del proyecto:
+## - Polígonos convexos de la Navigation Mesh horneada dinámicamente alrededor de muebles/pilares/muros.
+## - Verificación automática de generación procedural por Pathfinding (Test Integration: Inicio -> Maniquí -> Salida).
+## - Ruta A* suavizada (Funnel) en vivo de cada enemigo (NavigationAgent2D).
+## - Objetivo táctico de intercepción predictiva o investigación por evento/ruido.
+## - Estado actual de la Máquina de Estados Finitos (FSM) de cada NPC.
 
 var activo: bool = false
 var _region_nav: NavigationRegion2D = null
 var _fuente: SystemFont = null
+
+# Test Integration de Generación Procedural (diapositivas de PCG + Pathfinding)
+var _pcg_habilitado: bool = false
+var _pcg_origen: Vector2 = Vector2.ZERO
+var _pcg_meta: Vector2 = Vector2.ZERO
+var _pcg_salida: Vector2 = Vector2.ZERO
+var _ruta_pcg_a_meta: PackedVector2Array = PackedVector2Array()
+var _ruta_pcg_a_salida: PackedVector2Array = PackedVector2Array()
+var _pcg_verificado_ok: bool = false
 
 
 func _ready() -> void:
@@ -18,10 +28,48 @@ func _ready() -> void:
 	_fuente = SystemFont.new()
 	_fuente.font_names = PackedStringArray(["Consolas", "Trebuchet MS", "Verdana"])
 	_fuente.font_weight = 700
+	_fuente.oversampling = 0.0
+	_fuente.hinting = TextServer.HINTING_LIGHT
+	_fuente.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 
 
 func configurar(region: NavigationRegion2D) -> void:
 	_region_nav = region
+
+
+## Registra los 3 hitos del nivel procedural para validar automáticamente la resolubilidad sobre el NavMesh.
+func configurar_verificacion_pcg(origen: Vector2, meta: Vector2, salida: Vector2) -> void:
+	_pcg_habilitado = true
+	_pcg_origen = origen
+	_pcg_meta = meta
+	_pcg_salida = salida
+	call_deferred("_ejecutar_test_integracion_pcg")
+
+
+func _ejecutar_test_integracion_pcg() -> void:
+	if not is_inside_tree() or _region_nav == null or not is_instance_valid(_region_nav):
+		return
+	# Esperar sincronización del NavigationServer2D tras el horneado dinámico
+	var map_rid: RID = get_world_2d().navigation_map
+	for _i in range(4):
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+		if NavigationServer2D.map_get_iteration_id(map_rid) > 0:
+			break
+
+	var p_inicio: Vector2 = NavigationServer2D.map_get_closest_point(map_rid, _pcg_origen)
+	var p_meta: Vector2 = NavigationServer2D.map_get_closest_point(map_rid, _pcg_meta)
+	var p_salida: Vector2 = NavigationServer2D.map_get_closest_point(map_rid, _pcg_salida)
+
+	_ruta_pcg_a_meta = NavigationServer2D.map_get_path(map_rid, p_inicio, p_meta, true)
+	_ruta_pcg_a_salida = NavigationServer2D.map_get_path(map_rid, p_meta, p_salida, true)
+
+	var tramo1_ok: bool = _ruta_pcg_a_meta.size() >= 2 and _ruta_pcg_a_meta[_ruta_pcg_a_meta.size() - 1].distance_to(p_meta) <= 48.0
+	var tramo2_ok: bool = _ruta_pcg_a_salida.size() >= 2 and _ruta_pcg_a_salida[_ruta_pcg_a_salida.size() - 1].distance_to(p_salida) <= 48.0
+	_pcg_verificado_ok = tramo1_ok and tramo2_ok
+	if activo:
+		queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,16 +80,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		var hud: Node = get_tree().current_scene.get_node_or_null("HUD") if get_tree().current_scene != null else null
 		if hud != null and hud.has_method("mostrar_aviso_flotante"):
 			if activo:
+				var msg: String = "Cian: NavMesh · Amarillo: A* enemigo · Rojo: objetivo FSM."
+				if _pcg_habilitado:
+					msg += " Verde: test PCG (%s)." % ("OK" if _pcg_verificado_ok else "recalculando")
 				hud.mostrar_aviso_flotante(
-					"🧠 Visor NavMesh + IA Activado [F3]",
-					"Cian: malla navegable horneada · Amarillo: ruta A* en vivo · Rojo: intercepción/investigación.",
+					"Visor NavMesh + IA Activado [F3]",
+					msg,
 					Color(0.18, 0.72, 0.88, 1.0),
-					3.5
+					3.8
 				)
 			else:
 				hud.mostrar_aviso_flotante(
-					"🧠 Visor NavMesh + IA Oculto",
-					"Pulsa [F3] en cualquier momento para volver a inspeccionar las rutas A* de la IA.",
+					"Visor NavMesh + IA Oculto",
+					"Pulsa [F3] en cualquier momento para volver a inspeccionar NavMesh, FSM y rutas A*.",
 					Color(0.45, 0.45, 0.56, 1.0),
 					2.2
 				)
@@ -56,12 +107,14 @@ func _draw() -> void:
 	if not activo:
 		return
 
-	# 1. Dibujar polígonos de la Navigation Mesh horneada
+	var num_poligonos: int = 0
+
+	# 1. Dibujar polígonos convexos de la Navigation Mesh horneada
 	if _region_nav != null and is_instance_valid(_region_nav) and _region_nav.navigation_polygon != null:
 		var nav_poly: NavigationPolygon = _region_nav.navigation_polygon
 		var verts: PackedVector2Array = nav_poly.get_vertices()
-		var poly_count: int = nav_poly.get_polygon_count()
-		for i in range(poly_count):
+		num_poligonos = nav_poly.get_polygon_count()
+		for i in range(num_poligonos):
 			var indices: PackedInt32Array = nav_poly.get_polygon(i)
 			if indices.size() < 3:
 				continue
@@ -75,7 +128,16 @@ func _draw() -> void:
 				borde.append(pts[0])
 				draw_polyline(borde, Color(0.24, 0.92, 1.0, 0.42), 1.4)
 
-	# 2. Dibujar ruta A*, objetivo de intercepción/investigación y estado FSM de cada enemigo
+	# 2. Dibujar Test Integration de PCG (ruta verificada Inicio -> Maniquí -> Salida)
+	if _pcg_habilitado:
+		if _ruta_pcg_a_meta.size() >= 2:
+			draw_polyline(_ruta_pcg_a_meta, Color(0.28, 0.96, 0.56, 0.82), 2.4)
+			for p in _ruta_pcg_a_meta:
+				draw_circle(p, 3.0, Color(0.55, 1.0, 0.72, 0.90))
+		if _ruta_pcg_a_salida.size() >= 2:
+			draw_polyline(_ruta_pcg_a_salida, Color(0.45, 0.88, 1.0, 0.78), 2.2)
+
+	# 3. Dibujar ruta A*, objetivo de intercepción/investigación y estado FSM de cada enemigo
 	for enemigo in get_tree().get_nodes_in_group("enemigos"):
 		if not (enemigo is Node2D) or not is_instance_valid(enemigo):
 			continue
@@ -101,3 +163,13 @@ func _draw() -> void:
 			var pos_txt: Vector2 = en.global_position + Vector2(-84.0, -64.0)
 			draw_rect(Rect2(pos_txt + Vector2(-6, -15), Vector2(180, 22)), Color(0.08, 0.06, 0.14, 0.85))
 			draw_string(_fuente, pos_txt, etiqueta, HORIZONTAL_ALIGNMENT_LEFT, 172.0, 12, Color(0.45, 0.98, 1.0, 1.0))
+
+	# 4. Etiqueta técnica compacta (NavMesh + Test PCG) en la esquina inferior derecha
+	if _fuente != null:
+		var resumen: String = "NavMesh A* (%d polígonos)" % num_poligonos
+		if _pcg_habilitado:
+			resumen += "  |  Test PCG: %s" % ("SOLUBLE (OK)" if _pcg_verificado_ok else "SINCRONIZANDO...")
+		var caja := Rect2(Vector2(760.0, 678.0), Vector2(490.0, 26.0))
+		draw_rect(caja, Color(0.06, 0.05, 0.12, 0.86))
+		draw_rect(caja, Color(0.28, 0.92, 0.72, 0.65), false, 1.4)
+		draw_string(_fuente, Vector2(772.0, 696.0), resumen, HORIZONTAL_ALIGNMENT_LEFT, 470.0, 12, Color(0.58, 1.0, 0.84, 1.0))

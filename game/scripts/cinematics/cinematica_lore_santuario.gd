@@ -40,7 +40,7 @@ func _ready() -> void:
 	GestorMusica.establecer_atenuacion(false)
 	GestorMusica.establecer_silencio_evento(false)
 	GestorMusica.establecer_persecucion(false, "", true)
-	GestorMusica.reproducir("cine_santuario", -10.5, 1.10)
+	GestorMusica.reproducir("lore", -9.5, 1.10)
 	_construir_escena_visual()
 	_construir_ui_relato()
 	call_deferred("_reproducir_interludio")

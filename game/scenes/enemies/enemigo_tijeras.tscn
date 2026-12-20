@@ -88,12 +88,12 @@ script = ExtResource("1_enemigo")
 
 [node name="ConoVision" type="Polygon2D" parent="."]
 z_index = -1
-color = Color(1, 0.87, 0.38, 0.18)
+color = Color(1, 0.68, 0.08, 0.34)
 
 [node name="BordeCono" type="Line2D" parent="."]
 z_index = -1
-width = 1.6
-default_color = Color(0.95, 0.76, 0.25, 0.36)
+width = 2.4
+default_color = Color(1, 0.52, 0.04, 0.8)
 
 [node name="VisualEnemigo" type="Node2D" parent="."]
 

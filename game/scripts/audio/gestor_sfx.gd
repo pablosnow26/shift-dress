@@ -39,13 +39,11 @@ const RUTAS_SFX: Dictionary = {
 	"puerta_bloqueada": "res://assets/audio/sfx/sfx_puerta_bloqueada.wav",
 	"golem_alerta": "res://assets/audio/sfx/sfx_golem_alerta.wav",
 	"vestido_derrota": "res://assets/audio/sfx/sfx_vestido_derrota.wav",
-	"aplausos_final": "res://assets/audio/sfx/sfx_aplausos_final.wav",
 	"lavadora_puerta": "res://assets/audio/sfx/sfx_lavadora_puerta.wav",
 	"lavadora_centrifugado": "res://assets/audio/sfx/sfx_lavadora_centrifugado.wav",
 	"lavadora_ding": "res://assets/audio/sfx/sfx_lavadora_ding.wav",
 	"secreto_caverna": "res://assets/audio/sfx/sfx_secreto_caverna.wav",
-	"melodia_geoda": "res://assets/audio/sfx/sfx_melodia_geoda.wav",
-	"crescendo_gala_3d": "res://assets/audio/sfx/sfx_crescendo_gala_3d.wav"
+	"melodia_geoda": "res://assets/audio/sfx/sfx_melodia_geoda.wav"
 }
 
 const POOL_SIZE: int = 10

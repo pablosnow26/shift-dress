@@ -28,9 +28,9 @@ enum Estado {
 @export_group("Linterna y Persecución")
 @export var velocidad_persecucion: float = 148.0
 @export var velocidad_regreso: float = 110.0
-@export var distancia_vision: float = 295.0
-@export var angulo_vision_grados: float = 60.0
-@export var radio_percepcion_cercana: float = 48.0
+@export var distancia_vision: float = 232.0
+@export var angulo_vision_grados: float = 52.0
+@export var radio_percepcion_cercana: float = 42.0
 @export var tiempo_memoria_persecucion: float = 2.6
 
 @export_group("Ataque Táser Eléctrico")

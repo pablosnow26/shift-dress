@@ -1,26 +1,26 @@
 [gd_scene format=4 uid="uid://cmnohvmomjvu"]
 
 [ext_resource type="Script" uid="uid://pdp2bf5n3pn1" path="res://scripts/levels/nivel_1.gd" id="1_7h30g"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/suelo.png" id="1_xi31o"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/paredes_tienda_32.png" id="2_eciuy"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Probador Boutique en Tonos Cálidos.png" id="3_2lask"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Estante de madera con ropa doblada.png" id="4_kd3qp"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Perchero Ornamental de Ropa en Pixel Art.png" id="5_320mp"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/mesa_exposicion.png" id="6_kd3qp"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_colgante.png" id="7_34yp4"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_flores.png" id="8_7ce3s"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_grande.png" id="9_yyrpj"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/planta_rosada.png" id="10_o46bk"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/banco.png" id="11_o46bk"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/caja_registradora.png" id="12_50uyw"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/espejo.png" id="13_fnctx"]
-[ext_resource type="Texture2D" path="res://assets/textures/comun/limpieza.png" id="14_50uyw"]
-[ext_resource type="Texture2D" path="res://assets/textures/comun/maniqui.png" id="15_1t0n7"]
+[ext_resource type="Texture2D" uid="uid://cx2a05tjyp4cx" path="res://assets/textures/nivel_1_boutique/suelo.png" id="1_xi31o"]
+[ext_resource type="Texture2D" uid="uid://bqrjkdhv2a78x" path="res://assets/textures/nivel_1_boutique/paredes_tienda_32.png" id="2_eciuy"]
+[ext_resource type="Texture2D" uid="uid://djlqk77wrbchn" path="res://assets/textures/nivel_1_boutique/Probador Boutique en Tonos Cálidos.png" id="3_2lask"]
+[ext_resource type="Texture2D" uid="uid://mvla0qassij3" path="res://assets/textures/nivel_1_boutique/Estante de madera con ropa doblada.png" id="4_kd3qp"]
+[ext_resource type="Texture2D" uid="uid://keruik7qhjf0" path="res://assets/textures/nivel_1_boutique/Perchero Ornamental de Ropa en Pixel Art.png" id="5_320mp"]
+[ext_resource type="Texture2D" uid="uid://c7d6nhc7dh5sk" path="res://assets/textures/nivel_1_boutique/mesa_exposicion.png" id="6_kd3qp"]
+[ext_resource type="Texture2D" uid="uid://pi7cpi0qkl8b" path="res://assets/textures/nivel_1_boutique/planta_colgante.png" id="7_34yp4"]
+[ext_resource type="Texture2D" uid="uid://c7u3ksev6essi" path="res://assets/textures/nivel_1_boutique/planta_flores.png" id="8_7ce3s"]
+[ext_resource type="Texture2D" uid="uid://doljpk4jarw62" path="res://assets/textures/nivel_1_boutique/planta_grande.png" id="9_yyrpj"]
+[ext_resource type="Texture2D" uid="uid://cax2ikg2o0d0i" path="res://assets/textures/nivel_1_boutique/planta_rosada.png" id="10_o46bk"]
+[ext_resource type="Texture2D" uid="uid://bdarcp3yt2jdf" path="res://assets/textures/nivel_1_boutique/banco.png" id="11_o46bk"]
+[ext_resource type="Texture2D" uid="uid://c56eur5dn7t16" path="res://assets/textures/nivel_1_boutique/caja_registradora.png" id="12_50uyw"]
+[ext_resource type="Texture2D" uid="uid://dvlxpwumkm8m0" path="res://assets/textures/nivel_1_boutique/espejo.png" id="13_fnctx"]
+[ext_resource type="Texture2D" uid="uid://de2dr57rcuvxf" path="res://assets/textures/comun/limpieza.png" id="14_50uyw"]
+[ext_resource type="Texture2D" uid="uid://c3t235fpc5mgc" path="res://assets/textures/comun/maniqui.png" id="15_1t0n7"]
 [ext_resource type="PackedScene" uid="uid://uvkfwnsup5ys" path="res://scenes/player/vestido.tscn" id="15_2n6wq"]
-[ext_resource type="Texture2D" path="res://assets/textures/nivel_1_boutique/Espejo dorado ornamentado de tienda.png" id="16_3im4l"]
+[ext_resource type="Texture2D" uid="uid://bv2d0vvdsoluv" path="res://assets/textures/nivel_1_boutique/Espejo dorado ornamentado de tienda.png" id="16_3im4l"]
 [ext_resource type="Script" uid="uid://bxqggrj8qsi22" path="res://scripts/interactables/estacion_limpieza.gd" id="16_wd4tu"]
 [ext_resource type="Script" uid="uid://cjirfu02fdmdv" path="res://scripts/interactables/maniqui.gd" id="19_nuthj"]
-[ext_resource type="Texture2D" path="res://assets/textures/jugador/Vestido lavanda con lazo y volantes.png" id="20_ovqx1"]
+[ext_resource type="Texture2D" uid="uid://bcnbe3q824k0m" path="res://assets/textures/jugador/Vestido lavanda con lazo y volantes.png" id="20_ovqx1"]
 [ext_resource type="Script" uid="uid://ctdkllnys64g3" path="res://scripts/ui/hud.gd" id="29_byh8v"]
 [ext_resource type="Shader" uid="uid://ckgrkqkra3xnj" path="res://assets/shaders/contorno_vestido.gdshader" id="30_shader"]
 [ext_resource type="PackedScene" path="res://scenes/ui/burbuja_interaccion.tscn" id="31_burbuja"]
@@ -136,10 +136,10 @@ size = Vector2(16, 17)
 size = Vector2(30, 22.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4jyoo"]
-size = Vector2(1116.8042, 544.7602)
+size = Vector2(980, 475)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2dx06"]
-size = Vector2(401.9414, 1400.713)
+size = Vector2(340, 1240)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j2rl6"]
 size = Vector2(32.60376, 89.14285)
@@ -154,13 +154,13 @@ size = Vector2(32, 83)
 size = Vector2(33.18515, 66.272675)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qbjc1"]
-size = Vector2(93, 44)
+size = Vector2(82, 38)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8f40t"]
-size = Vector2(218, 116)
+size = Vector2(198, 104)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6abdm"]
-size = Vector2(56, 102)
+size = Vector2(48, 90)
 
 [sub_resource type="Gradient" id="Gradient_halo_limpieza"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -297,34 +297,6 @@ color_ramp = SubResource("GradientTexture1D_meta_ramp")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zona_espejo"]
 size = Vector2(130, 150)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ql73s"]
-bg_color = Color(1, 0.95686275, 0.90588236, 0.98)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.6627451, 0.40392157, 0.5372549, 0.9)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0.2, 0.08, 0.14, 0.32)
-shadow_size = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v0s4m"]
-bg_color = Color(0.6627451, 0.40392157, 0.5372549, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oeq8l"]
-bg_color = Color(0.8745098, 0.7254902, 0.7882353, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [node name="Nivel 1" type="Node2D" unique_id=1211459621]
 script = ExtResource("1_7h30g")
 
@@ -403,12 +375,12 @@ scale = Vector2(0.12880494, 0.1651635)
 shape = SubResource("RectangleShape2D_4jyoo")
 
 [node name="Sprite2D7" type="Sprite2D" parent="EstanteriaHorizontal" unique_id=952530341]
-position = Vector2(-182.25002, 498.75)
+position = Vector2(-184.00002, 527)
 scale = Vector2(0.12824126, 0.16290872)
 texture = ExtResource("4_kd3qp")
 
 [node name="CollisionShape2D5" type="CollisionShape2D" parent="EstanteriaHorizontal" unique_id=1249623181]
-position = Vector2(-182.73404, 500.56763)
+position = Vector2(-184, 521)
 scale = Vector2(0.12824126, 0.16290872)
 shape = SubResource("RectangleShape2D_4jyoo")
 
@@ -482,7 +454,7 @@ texture = ExtResource("6_kd3qp")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="MesaCentral" unique_id=1106215982]
 position = Vector2(565, 414)
-polygon = PackedVector2Array(83, -27, 94, -6, 93, 24, 79, 45, 58, 54, -64, 53, -93, 28, -96, -7, -76, -34, -54, -39, 62, -38)
+polygon = PackedVector2Array(75, -23, 86, -5, 85, 21, 72, 39, 53, 47, -58, 46, -85, 24, -88, -6, -69, -29, -49, -33, 56, -32)
 
 [node name="Plantas" type="StaticBody2D" parent="." unique_id=1872119005]
 
@@ -694,7 +666,6 @@ position = Vector2(1248, 505)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=327007898]
 script = ExtResource("29_byh8v")
-numero_nivel = 1
 escena_siguiente_nivel = "res://scenes/cinematics/cinematica_boutique_taller.tscn"
 
 [node name="PanelIntegridad" type="PanelContainer" parent="HUD" unique_id=1926766313]
@@ -780,86 +751,7 @@ text = "Manchar el vestido reduce su integridad."
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="Victoria" type="Panel" parent="HUD" unique_id=1439616906]
-process_mode = 3
-offset_left = 420.0
-offset_top = 187.0
-offset_right = 860.0
-offset_bottom = 533.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_ql73s")
-
-[node name="Titulo" type="Label" parent="HUD/Victoria" unique_id=1854221456]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 416.0
-offset_bottom = 68.0
-theme_override_colors/font_color = Color(0.4392157, 0.23137255, 0.33333334, 1)
-theme_override_font_sizes/font_size = 30
-text = "¡Nivel completado!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Puntuacion" type="Label" parent="HUD/Victoria" unique_id=1382089551]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 78.0
-offset_right = 416.0
-offset_bottom = 112.0
-theme_override_colors/font_color = Color(0.4392157, 0.23137255, 0.33333334, 1)
-theme_override_font_sizes/font_size = 22
-text = "Integridad final: 100%"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="InsigniaSecreto" type="PanelContainer" parent="HUD/Victoria" unique_id=1552571715]
-visible = false
-layout_mode = 0
-offset_left = 44.0
-offset_top = 122.0
-offset_right = 396.0
-offset_bottom = 160.0
-
-[node name="Margen" type="MarginContainer" parent="HUD/Victoria/InsigniaSecreto" unique_id=71348356]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 5
-
-[node name="TextoSecreto" type="Label" parent="HUD/Victoria/InsigniaSecreto/Margen" unique_id=307530312]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.56, 0.37, 0.08, 1)
-theme_override_font_sizes/font_size = 15
-text = "✨ Secreto del espejo descubierto"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
-
-[node name="SiguienteNivel" type="Button" parent="HUD/Victoria" unique_id=78675253]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 186.0
-offset_right = 360.0
-offset_bottom = 234.0
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_v0s4m")
-text = "Siguiente Nivel"
-
-[node name="Reiniciar" type="Button" parent="HUD/Victoria" unique_id=930031322]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 252.0
-offset_right = 360.0
-offset_bottom = 300.0
-theme_override_colors/font_color = Color(0.4392157, 0.23137255, 0.33333334, 1)
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_oeq8l")
-text = "Volver a jugar"
-
 [connection signal="body_entered" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_entered"]
 [connection signal="body_exited" from="Limpieza/Area2D" to="Limpieza/Area2D" method="_on_body_exited"]
 [connection signal="body_entered" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_entered"]
 [connection signal="body_exited" from="Maniqui/Area2D" to="Maniqui/Area2D" method="_on_body_exited"]
-[connection signal="pressed" from="HUD/Victoria/SiguienteNivel" to="HUD" method="_on_siguiente_nivel_pressed"]
-[connection signal="pressed" from="HUD/Victoria/Reiniciar" to="HUD" method="_on_reiniciar_pressed"]

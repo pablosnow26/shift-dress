@@ -60,7 +60,7 @@ func _ready() -> void:
 	GestorMusica.establecer_atenuacion(false)
 	GestorMusica.establecer_silencio_evento(false)
 	GestorMusica.establecer_persecucion(false, "", true)
-	GestorMusica.reproducir("cine_santuario", -10.0, 0.85)
+	GestorMusica.reproducir("lore", -9.5, 0.85)
 
 	_inicializar_fuentes()
 	_construir_escenario_portal()

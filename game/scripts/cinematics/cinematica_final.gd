@@ -43,6 +43,7 @@ var _label_subtitulo: Label = null
 var _lbl_saltar: Label = null
 var _panel_resumen: PanelContainer = null
 var _flash_pantalla: ColorRect = null
+var _capa_portada_3d: Control = null
 var _telon: ColorRect = null
 var _precarga_3d_iniciada: bool = false
 
@@ -343,6 +344,95 @@ func _construir_ui_final() -> void:
 
 	_construir_panel_resumen(capa)
 
+	# Portada clara champán-marfil (única en todo el flujo: funde desde el teatro 2D sin ningún pantallazo negro)
+	_capa_portada_3d = Control.new()
+	_capa_portada_3d.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_capa_portada_3d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_capa_portada_3d.visible = false
+	_capa_portada_3d.modulate.a = 0.0
+	capa.add_child(_capa_portada_3d)
+
+	var fondo_p3 := ColorRect.new()
+	fondo_p3.color = Color(0.992, 0.962, 0.905, 1.0)
+	fondo_p3.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_capa_portada_3d.add_child(fondo_p3)
+
+	var marco_ext := Panel.new()
+	marco_ext.set_anchors_preset(Control.PRESET_FULL_RECT)
+	marco_ext.offset_left = 36.0
+	marco_ext.offset_top = 36.0
+	marco_ext.offset_right = -36.0
+	marco_ext.offset_bottom = -36.0
+	var est_me := StyleBoxFlat.new()
+	est_me.bg_color = Color(1.0, 0.985, 0.955, 0.45)
+	est_me.border_color = Color(0.84, 0.65, 0.28, 0.72)
+	est_me.set_border_width_all(2)
+	est_me.set_corner_radius_all(18)
+	marco_ext.add_theme_stylebox_override("panel", est_me)
+	_capa_portada_3d.add_child(marco_ext)
+
+	var marco_int := Panel.new()
+	marco_int.set_anchors_preset(Control.PRESET_FULL_RECT)
+	marco_int.offset_left = 48.0
+	marco_int.offset_top = 48.0
+	marco_int.offset_right = -48.0
+	marco_int.offset_bottom = -48.0
+	var est_mi := StyleBoxFlat.new()
+	est_mi.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	est_mi.border_color = Color(0.84, 0.65, 0.28, 0.36)
+	est_mi.set_border_width_all(1)
+	est_mi.set_corner_radius_all(12)
+	marco_int.add_theme_stylebox_override("panel", est_mi)
+	_capa_portada_3d.add_child(marco_int)
+
+	var cen_p3 := CenterContainer.new()
+	cen_p3.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_capa_portada_3d.add_child(cen_p3)
+
+	var vb_p3 := VBoxContainer.new()
+	vb_p3.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb_p3.add_theme_constant_override("separation", 12)
+	cen_p3.add_child(vb_p3)
+
+	var fila_eye3 := HBoxContainer.new()
+	fila_eye3.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila_eye3.add_theme_constant_override("separation", 10)
+	vb_p3.add_child(fila_eye3)
+	fila_eye3.add_child(IconoVectorial.crear("rombo", 12.0, Color(0.76, 0.52, 0.14, 1.0)))
+	var lbl_eye3 := Label.new()
+	lbl_eye3.text = "CLÍMAX DE LA GRAN GALA  ·  ALTA COSTURA"
+	_aplicar_fuente(lbl_eye3, 13, "bold", Color(0.68, 0.44, 0.12, 1.0), false)
+	fila_eye3.add_child(lbl_eye3)
+	fila_eye3.add_child(IconoVectorial.crear("rombo", 12.0, Color(0.76, 0.52, 0.14, 1.0)))
+
+	var lbl_tit3 := Label.new()
+	lbl_tit3.text = "SHIFT Dress · Exhibición 3D"
+	lbl_tit3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_aplicar_fuente(lbl_tit3, 44, "serif", Color(0.28, 0.11, 0.26, 1.0), false)
+	vb_p3.add_child(lbl_tit3)
+
+	var fila_div3 := HBoxContainer.new()
+	fila_div3.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila_div3.add_theme_constant_override("separation", 12)
+	vb_p3.add_child(fila_div3)
+	var lin_l := ColorRect.new()
+	lin_l.custom_minimum_size = Vector2(120.0, 2.0)
+	lin_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lin_l.color = Color(0.84, 0.64, 0.24, 0.78)
+	fila_div3.add_child(lin_l)
+	fila_div3.add_child(IconoVectorial.crear("estrella", 18.0, Color(0.84, 0.62, 0.18, 1.0)))
+	var lin_r := ColorRect.new()
+	lin_r.custom_minimum_size = Vector2(120.0, 2.0)
+	lin_r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lin_r.color = Color(0.84, 0.64, 0.24, 0.78)
+	fila_div3.add_child(lin_r)
+
+	var lbl_sub3 := Label.new()
+	lbl_sub3.text = "«Los focos convergen en 360° sobre la obra maestra de la pasarela...»"
+	lbl_sub3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_aplicar_fuente(lbl_sub3, 19, "italic", Color(0.46, 0.26, 0.42, 0.95), false)
+	vb_p3.add_child(lbl_sub3)
+
 	_telon = ColorRect.new()
 	_telon.color = Color(0.065, 0.024, 0.095, 1.0)
 	_telon.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -385,14 +475,14 @@ func _construir_panel_resumen(capa: CanvasLayer) -> void:
 	vbox.add_theme_constant_override("separation", 10)
 	margen.add_child(vbox)
 
-	# Recopilación real de progreso desde EstadoPartida
-	var resumen_global: Dictionary = EstadoPartida.obtener_resumen_global()
+	# Recopilación real de progreso de la partida en curso desde EstadoPartida
+	var resumen_global: Dictionary = EstadoPartida.obtener_resumen_final()
 	var completados: int = int(resumen_global.get("completados", 0))
 	var puntos_totales: int = int(resumen_global.get("puntuacion_total", 0))
 	var suma_int: int = 0
 	var niveles_data: Array[Dictionary] = []
 	for n in range(1, 5):
-		var d: Dictionary = EstadoPartida.obtener_progreso_nivel(n)
+		var d: Dictionary = EstadoPartida.obtener_progreso_resumen_final(n)
 		niveles_data.append(d)
 		if bool(d.get("completado", false)):
 			suma_int += int(d.get("integridad", 0))
@@ -614,7 +704,6 @@ func _reproducir_gran_final() -> void:
 	tw_in.tween_property(_telon, "color:a", 0.0, 0.92).set_trans(Tween.TRANS_SINE)
 
 	# ACTO 1: Desfile triunfal sobre la alfombra roja (ritmo pausado para leer cómodamente)
-	GestorSFX.reproducir("aplausos_final", -2.5)
 	_mostrar_subtitulo("Tras superar la boutique, el taller y las cavernas, el vestido llega a la Gran Gala SHIFT.")
 	_vestido.play("rotar")
 
@@ -720,7 +809,6 @@ func _coronar_maniqui_estrella() -> void:
 
 	GestorSFX.reproducir("maniqui", -2.0)
 	GestorSFX.reproducir("victoria", -2.0)
-	GestorSFX.reproducir("aplausos_final", -1.8)
 
 	if _flash_pantalla != null:
 		_flash_pantalla.color.a = 0.62
@@ -796,18 +884,37 @@ func _transicionar_a_showcase_3d() -> void:
 	_transicion_en_curso = true
 	_secuencia_terminada = true
 
-	# Fundido limpio de audio 2D y baño de luz champán sin texto (la tarjeta única aparece ya dentro del 3D)
-	GestorMusica.detener(0.50)
-	GestorSFX.detener_todos()
-	if _telon != null:
-		_telon.color = Color(0.992, 0.962, 0.905, 0.0)
-		var tw: Tween = create_tween()
-		tw.tween_property(_telon, "color:a", 1.0, 0.56).set_trans(Tween.TRANS_SINE)
-		await tw.finished
+	# 1. Fundido fluido y directo desde el teatro 2D hacia la portada clara (CERO pantallazo oscuro previo)
+	GestorMusica.detener(1.65)
+	if _capa_portada_3d != null:
+		_capa_portada_3d.visible = true
+		_capa_portada_3d.modulate.a = 0.0
+		var tw_claro: Tween = create_tween()
+		tw_claro.tween_property(_capa_portada_3d, "modulate:a", 1.0, 0.68).set_trans(Tween.TRANS_SINE)
+		await tw_claro.finished
+		if not is_inside_tree():
+			return
 
+	# Aseguramos las 12 mallas 3D mientras el jugador lee la portada clara (~2.1 s)
+	var t0_ms: int = Time.get_ticks_msec()
 	if not ConstructorVestido3D.esta_precargado():
 		for i in range(ConstructorVestido3D.TOTAL_PASOS_PRECARGA):
 			ConstructorVestido3D.preconstruir_paso(i)
+	if not is_inside_tree():
+		return
+	var trans_s: float = float(Time.get_ticks_msec() - t0_ms) / 1000.0
+	var espera_portada: float = maxf(0.25, 2.05 - trans_s)
+	await get_tree().create_timer(espera_portada).timeout
+	if not is_inside_tree():
+		return
+
+	# 2. Fundido épico a NEGRO antes del cambio de escena (enmascara la carga D3D12 con máxima epicidad)
+	GestorSFX.detener_todos()
+	if _telon != null:
+		_telon.color = Color(0.015, 0.008, 0.025, 0.0)
+		var tw_negro: Tween = create_tween()
+		tw_negro.tween_property(_telon, "color:a", 1.0, 0.78).set_trans(Tween.TRANS_SINE)
+		await tw_negro.finished
 	if not is_inside_tree():
 		return
 
