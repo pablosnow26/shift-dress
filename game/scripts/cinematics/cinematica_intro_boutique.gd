@@ -1,6 +1,6 @@
 extends Control
 
-## Prólogo cinematográfico estilo Hollow Knight al iniciar una nueva partida:
+## Prólogo cinematográfico minimalista al iniciar una nueva partida:
 ## 1. Epígrafe de Alta Costura en francés con traducción sutil en el vacío negro.
 ## 2. Tres breves estrofas poéticas apareciendo y desvaneciéndose de una en una.
 ## 3. Aparición en foco del Shift Dress animado sobre "CAPÍTULO I · LA BOUTIQUE".
@@ -97,7 +97,7 @@ func _crear_fuente(nombres: Array[String], peso: int, cursiva: bool) -> SystemFo
 
 
 func _construir_vacio_y_polvo() -> void:
-	# Vacío negro-obsidiana puro al estilo Hollow Knight
+	# Fondo negro-obsidiana minimalista
 	var fondo := ColorRect.new()
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fondo.color = Color(0.025, 0.015, 0.040, 1.0)
@@ -353,7 +353,9 @@ func _construir_ui_omitir_y_transiciones() -> void:
 	_mat_iris.set_shader_parameter("centro_uv", Vector2(0.5, 0.46))
 	_mat_iris.set_shader_parameter("radio", 1.55)
 	_mat_iris.set_shader_parameter("suavidad", 0.035)
-	_mat_iris.set_shader_parameter("aspecto", 1280.0 / 720.0)
+	var vp_iris: Vector2 = get_viewport_rect().size
+	var ratio_iris: float = (vp_iris.x / vp_iris.y) if vp_iris.y > 1.0 else (1280.0 / 720.0)
+	_mat_iris.set_shader_parameter("aspecto", ratio_iris)
 	_capa_iris.material = _mat_iris
 	add_child(_capa_iris)
 

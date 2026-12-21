@@ -8,7 +8,7 @@ signal salio_del_probador()
 signal entrada_nivel_completada()
 
 @export_group("Movimiento")
-## Modo zig-zag puro (recomendación del profesor): el vestido solo avanza rotando sobre
+## Modo zig-zag puro: el vestido solo avanza rotando sobre
 ## su pivote superior (Arriba) o inferior (Abajo), sin desplazamiento recto libre.
 @export var solo_rotacion_zigzag: bool = true
 @export var velocidad_avance: float = 200.0

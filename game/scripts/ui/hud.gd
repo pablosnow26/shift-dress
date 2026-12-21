@@ -3,7 +3,7 @@ extends CanvasLayer
 ## HUD principal de SHIFT Dress:
 ## - Barra de integridad progresiva (verde -> amarillo -> naranja -> rojo)
 ## - Alerta de estado de IA, indicador de fuego (Nivel 3) y cuenta atrás de invisibilidad 20s (Nivel 4)
-## - Pantalla de Fin de Nivel rediseñada tipo Etiqueta de Alta Costura (rango S/A/B/C, estrellas,
+## - Pantalla de Fin de Nivel tipo Etiqueta de Alta Costura (rango S/A/B/C, estrellas,
 ##   vista previa del vestido, desglose de puntuación e insignia de secreto)
 ## - Menú de Pausa elegante con [Esc]
 
@@ -70,7 +70,7 @@ var _invis_duracion_total: float = 20.0
 var _invis_restante: float = 0.0
 var _tiempo_pulso_invis: float = 0.0
 
-# Nueva UI de Fin de Nivel (Etiqueta Alta Costura) y Menú de Pausa
+# UI de Fin de Nivel (Etiqueta Alta Costura) y Menú de Pausa
 var _capa_victoria_couture: Control = null
 var _victoria_mostrada: bool = false
 var _capa_pausa: Control = null

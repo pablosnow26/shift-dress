@@ -160,15 +160,15 @@ func _process(delta: float) -> void:
 		b.position = Vector2(cos(ang) * r_actual, sin(ang) * r_actual)
 		b.modulate.a = clampf(_nivel_agua * 1.35, 0.0, 0.92)
 
-	# 4. Sacudida y bote cómico de toda la lavadora en modo centrifugado turbo
+	# 4. Sacudida y bote cómico de toda la lavadora en modo centrifugado turbo (centrado dinámico al viewport)
 	if _raiz_escena != null:
 		if _intensidad_temblor > 0.05:
 			var dx: float = sin(_tiempo * 56.0) * _intensidad_temblor
 			var dy: float = absf(sin(_tiempo * 28.0)) * -_intensidad_temblor * 0.85
-			_raiz_escena.position = Vector2(640.0 + dx, 360.0 + dy)
+			_actualizar_encuadre_viewport(Vector2(dx, dy))
 			_raiz_escena.rotation = sin(_tiempo * 42.0) * (_intensidad_temblor * 0.0022)
 		else:
-			_raiz_escena.position = Vector2(640.0, 360.0)
+			_actualizar_encuadre_viewport(Vector2.ZERO)
 			_raiz_escena.rotation = 0.0
 
 	if _lbl_rpm != null and _rpm_actual >= 0.0:
@@ -200,11 +200,10 @@ func _construir_escenario_lavadora() -> void:
 	respaldo.color = Color(0.95, 0.84, 0.78, 1.0)
 	add_child(respaldo)
 
-	# Contenedor pivoteado en el centro (640, 360) para poder sacudir/inclinar la lavadora entera
+	# Contenedor pivoteado en el centro del viewport (cubre pantalla completa en cualquier proporción)
 	_raiz_escena = Node2D.new()
-	_raiz_escena.position = Vector2(640.0, 360.0)
-	_raiz_escena.scale = Vector2(1.03, 1.03)
 	add_child(_raiz_escena)
+	_actualizar_encuadre_viewport(Vector2.ZERO)
 
 	var fondo := Sprite2D.new()
 	fondo.texture = TEX_FONDO_LAVADORA
@@ -504,7 +503,7 @@ func _reproducir_ciclo_lavado() -> void:
 	if _finalizando or not is_inside_tree():
 		return
 
-	# FASE 2: Llenado de agua espumosa + inicio suave del tambor (más pausado para apreciarlo)
+	# FASE 2: Llenado de agua espumosa e inicio suave del tambor
 	GestorSFX.reproducir("lavadora_centrifugado", -3.0)
 	var tw_f2: Tween = _crear_tween_pausa()
 	tw_f2.set_parallel(true)
@@ -556,7 +555,7 @@ func _reproducir_ciclo_lavado() -> void:
 	if _particulas_burbujas_ext != null:
 		_particulas_burbujas_ext.emitting = false
 
-	# FASE 4: ¡DING! El vestido sale reluciente y perfumado con tiempo para saborearlo
+	# FASE 4: ¡DING! El vestido sale reluciente y perfumado
 	GestorSFX.reproducir("lavadora_ding", -1.8)
 	GestorSFX.reproducir("limpieza", -4.5, 1.12)
 	if puntos_recuperados >= 100:
@@ -665,6 +664,17 @@ func _construir_poligono_ola_circular(radio: float, y_superficie: float, amplitu
 		pts.append(Vector2(cos(ang) * radio, sin(ang) * radio))
 
 	return pts
+
+
+func _actualizar_encuadre_viewport(offset_temblor: Vector2 = Vector2.ZERO) -> void:
+	if _raiz_escena == null:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	if vp.x <= 1.0 or vp.y <= 1.0:
+		vp = Vector2(1280.0, 720.0)
+	var esc: float = maxf(vp.x / 1280.0, vp.y / 720.0) * 1.04
+	_raiz_escena.scale = Vector2(esc, esc)
+	_raiz_escena.position = vp * 0.5 + offset_temblor * esc
 
 
 func _crear_tween_pausa() -> Tween:

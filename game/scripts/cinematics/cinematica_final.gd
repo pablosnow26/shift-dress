@@ -3,8 +3,7 @@ extends Node2D
 ## Cinemática Final de SHIFT Dress: La Gran Gala de Alta Costura.
 ## - Desfile del vestido por la alfombra roja bajo flashes fotográficos y ovación del público.
 ## - Pirueta bajo los focos y salto triunfal para coronar al Maniquí Estrella en el pedestal dorado.
-## - Preparada con gancho directo (`escena_showcase_3d`) para enlazar con el Escaparate 3D 360°
-##   en el Bloque 3 justo tras la coronación.
+## - Enlaza directamente (`escena_showcase_3d`) con el Escaparate 3D 360° tras la coronación.
 ## - Panel final de Alta Costura con el resumen real de `EstadoPartida` (4 niveles, rangos S/A/B/C,
 ##   estrellas, puntuación total y secretos descubiertos).
 
@@ -133,9 +132,11 @@ func _crear_fuente(nombres: Array[String], peso: int, cursiva: bool) -> SystemFo
 
 
 func _construir_escenario_pasarela() -> void:
+	var vp_gala: Vector2 = get_viewport_rect().size
+	var factor_cover: float = maxf(1.0, maxf(vp_gala.x / 1280.0, vp_gala.y / 720.0)) if vp_gala.y > 1.0 else 1.0
 	_camara = Camera2D.new()
 	_camara.position = Vector2(640.0, 360.0)
-	_camara.zoom = Vector2(1.02, 1.02)
+	_camara.zoom = Vector2(1.02, 1.02) * factor_cover
 	_camara.enabled = true
 	add_child(_camara)
 
@@ -344,7 +345,7 @@ func _construir_ui_final() -> void:
 
 	_construir_panel_resumen(capa)
 
-	# Portada clara champán-marfil (única en todo el flujo: funde desde el teatro 2D sin ningún pantallazo negro)
+	# Portada clara champán-marfil de transición directa desde el teatro 2D
 	_capa_portada_3d = Control.new()
 	_capa_portada_3d.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_capa_portada_3d.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -752,7 +753,7 @@ func _reproducir_gran_final() -> void:
 	if _secuencia_terminada or not is_inside_tree():
 		return
 
-	# ACTO 4: Coronación del Maniquí Estrella (gancho limpio para el Showcase 3D 360° del Bloque 3)
+	# ACTO 4: Coronación del Maniquí Estrella y paso al Escaparate 3D 360°
 	_coronar_maniqui_estrella()
 	_mostrar_subtitulo("¡El vestido corona el Maniquí Estrella! La Gala SHIFT celebra su nueva obra maestra.")
 	await get_tree().create_timer(3.25).timeout
@@ -819,7 +820,8 @@ func _coronar_maniqui_estrella() -> void:
 		var tw_cam: Tween = create_tween()
 		tw_cam.set_trans(Tween.TRANS_CUBIC)
 		tw_cam.set_ease(Tween.EASE_OUT)
-		tw_cam.tween_property(_camara, "zoom", Vector2(1.07, 1.07), 0.95)
+		var fc_cam: float = maxf(1.0, maxf(get_viewport_rect().size.x / 1280.0, get_viewport_rect().size.y / 720.0)) if get_viewport_rect().size.y > 1.0 else 1.0
+		tw_cam.tween_property(_camara, "zoom", Vector2(1.07, 1.07) * fc_cam, 0.95)
 
 
 func _mostrar_panel_resumen() -> void:
@@ -884,7 +886,7 @@ func _transicionar_a_showcase_3d() -> void:
 	_transicion_en_curso = true
 	_secuencia_terminada = true
 
-	# 1. Fundido fluido y directo desde el teatro 2D hacia la portada clara (CERO pantallazo oscuro previo)
+	# 1. Fundido directo desde el teatro 2D hacia la portada clara
 	GestorMusica.detener(1.65)
 	if _capa_portada_3d != null:
 		_capa_portada_3d.visible = true

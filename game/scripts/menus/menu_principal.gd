@@ -1,9 +1,9 @@
 extends Control
 
-## Pantalla de Título Híbrida de SHIFT Dress:
-## Combina el escenario 16-bit de la Gran Pasarela de Gala (con el vestido animado y el maniquí
-## estrella bajo los focos del pedestal dorado) con nuestra interfaz de Alta Costura,
-## selector completo de capítulos/cinemáticas, guía de controles y Estudio de Música ampliado.
+## Pantalla de Título de SHIFT Dress:
+## Escenario 16-bit de la Gran Pasarela de Gala (vestido animado y maniquí estrella sobre el
+## pedestal dorado), menú de Alta Costura, selector completo de capítulos/cinemáticas,
+## guía de controles y Estudio de Música.
 
 const ESCENA_INTRO_HISTORIA: String = "res://scenes/cinematics/cinematica_intro_boutique.tscn"
 const SHADER_CONTORNO: Shader = preload("res://assets/shaders/contorno_vestido.gdshader")
@@ -152,7 +152,17 @@ func _construir_escenario_pasarela() -> void:
 
 	# 2. Escena 2D viva sobre el pedestal dorado de la pasarela (lado derecho)
 	var escena_2d := Node2D.new()
+	escena_2d.name = "EscenaPasarela2D"
 	add_child(escena_2d)
+	var ajustar_pasarela := func() -> void:
+		var vp: Vector2 = get_viewport_rect().size
+		if vp.x <= 1.0 or vp.y <= 1.0:
+			return
+		var esc: float = maxf(vp.x / 1280.0, vp.y / 720.0)
+		escena_2d.scale = Vector2(esc, esc)
+		escena_2d.position = vp * 0.5 - Vector2(640.0, 360.0) * esc
+	resized.connect(ajustar_pasarela)
+	ajustar_pasarela.call()
 
 	var mat_add := CanvasItemMaterial.new()
 	mat_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

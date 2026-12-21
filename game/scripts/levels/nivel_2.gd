@@ -126,7 +126,7 @@ func _ejecutar_entrada_desde_puerta() -> void:
 	if vestido.has_method("finalizar_entrada_desde_puerta"):
 		vestido.finalizar_entrada_desde_puerta()
 
-	# Si ya había vestido el maniquí (checkpoint), priorizar ese aviso; si no, mostrar penalización Opción A
+	# Si ya había vestido el maniquí (checkpoint), priorizar ese aviso; si no, mostrar aviso de respawn al 60%
 	var ruta: String = scene_file_path
 	if EstadoPartida.tiene_meta_completada(ruta) and hud != null and hud.has_method("restaurar_checkpoint_meta"):
 		var datos_meta: Dictionary = EstadoPartida.obtener_datos_meta(ruta)

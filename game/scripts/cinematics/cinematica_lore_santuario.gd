@@ -1,7 +1,7 @@
 extends Node2D
 
 ## Interludio narrativo (Lore) entre Nivel 3 (Cavernas de Tintes) y Nivel 4 (Santuario del Gólem).
-## Combina nuestro formato editorial nítido con el encendido secuencial de los 4 Cristales
+## Presenta la narrativa del Santuario junto al encendido secuencial de los 4 Cristales
 ## Elementales (con notas ascendentes y halos expansivos) y el despertar del Gólem de Amatista.
 
 const DURACION_TOTAL_INTERLUDIO: float = 12.0
@@ -84,9 +84,11 @@ func _process(delta: float) -> void:
 
 
 func _construir_escena_visual() -> void:
+	var vp_lore: Vector2 = get_viewport_rect().size
+	var factor_cover: float = maxf(1.0, maxf(vp_lore.x / 1280.0, vp_lore.y / 720.0)) if vp_lore.y > 1.0 else 1.0
 	_camara = Camera2D.new()
 	_camara.position = _cam_base
-	_camara.zoom = Vector2(1.0, 1.0)
+	_camara.zoom = Vector2(1.0, 1.0) * factor_cover
 	_camara.enabled = true
 	add_child(_camara)
 
@@ -291,7 +293,8 @@ func _reproducir_interludio() -> void:
 	var tw_cam: Tween = create_tween()
 	tw_cam.set_parallel(true)
 	tw_cam.tween_property(_telon, "color:a", 0.0, 0.65)
-	tw_cam.tween_property(_camara, "zoom", Vector2(1.08, 1.08), DURACION_TOTAL_INTERLUDIO).set_trans(Tween.TRANS_SINE)
+	var fc_lore: float = maxf(1.0, maxf(get_viewport_rect().size.x / 1280.0, get_viewport_rect().size.y / 720.0)) if get_viewport_rect().size.y > 1.0 else 1.0
+	tw_cam.tween_property(_camara, "zoom", Vector2(1.08, 1.08) * fc_lore, DURACION_TOTAL_INTERLUDIO).set_trans(Tween.TRANS_SINE)
 
 	# Aparición secuencial pausada de las 3 líneas de lore para lectura cómoda
 	for i in range(_lineas_ui.size()):

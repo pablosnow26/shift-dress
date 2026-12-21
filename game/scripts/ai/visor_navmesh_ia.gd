@@ -13,7 +13,7 @@ var activo: bool = false
 var _region_nav: NavigationRegion2D = null
 var _fuente: SystemFont = null
 
-# Test Integration de Generación Procedural (diapositivas de PCG + Pathfinding)
+# Verificación automática de resolubilidad en generación procedural (PCG + Pathfinding)
 var _pcg_habilitado: bool = false
 var _pcg_origen: Vector2 = Vector2.ZERO
 var _pcg_meta: Vector2 = Vector2.ZERO
@@ -160,16 +160,22 @@ func _draw() -> void:
 
 		if en.has_method("obtener_etiqueta_estado_debug") and _fuente != null:
 			var etiqueta: String = en.obtener_etiqueta_estado_debug()
-			var pos_txt: Vector2 = en.global_position + Vector2(-84.0, -64.0)
-			draw_rect(Rect2(pos_txt + Vector2(-6, -15), Vector2(180, 22)), Color(0.08, 0.06, 0.14, 0.85))
-			draw_string(_fuente, pos_txt, etiqueta, HORIZONTAL_ALIGNMENT_LEFT, 172.0, 12, Color(0.45, 0.98, 1.0, 1.0))
+			var tam_txt: Vector2 = _fuente.get_string_size(etiqueta, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+			var ancho_caja: float = maxf(140.0, tam_txt.x + 20.0)
+			var pos_txt: Vector2 = Vector2(en.global_position.x - tam_txt.x * 0.5, en.global_position.y - 64.0)
+			var caja_etq := Rect2(en.global_position.x - ancho_caja * 0.5, pos_txt.y - 15.0, ancho_caja, 22.0)
+			draw_rect(caja_etq, Color(0.08, 0.06, 0.14, 0.88))
+			draw_rect(caja_etq, Color(0.32, 0.86, 1.0, 0.45), false, 1.0)
+			draw_string(_fuente, pos_txt, etiqueta, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.45, 0.98, 1.0, 1.0))
 
 	# 4. Etiqueta técnica compacta (NavMesh + Test PCG) en la esquina inferior derecha
 	if _fuente != null:
 		var resumen: String = "NavMesh A* (%d polígonos)" % num_poligonos
 		if _pcg_habilitado:
 			resumen += "  |  Test PCG: %s" % ("SOLUBLE (OK)" if _pcg_verificado_ok else "SINCRONIZANDO...")
-		var caja := Rect2(Vector2(760.0, 678.0), Vector2(490.0, 26.0))
+		var tam_res: Vector2 = _fuente.get_string_size(resumen, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		var ancho_res: float = maxf(220.0, tam_res.x + 24.0)
+		var caja := Rect2(Vector2(1250.0 - ancho_res, 678.0), Vector2(ancho_res, 26.0))
 		draw_rect(caja, Color(0.06, 0.05, 0.12, 0.86))
 		draw_rect(caja, Color(0.28, 0.92, 0.72, 0.65), false, 1.4)
-		draw_string(_fuente, Vector2(772.0, 696.0), resumen, HORIZONTAL_ALIGNMENT_LEFT, 470.0, 12, Color(0.58, 1.0, 0.84, 1.0))
+		draw_string(_fuente, Vector2(caja.position.x + 12.0, 696.0), resumen, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.58, 1.0, 0.84, 1.0))

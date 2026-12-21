@@ -127,9 +127,11 @@ func _crear_fuente(nombres: Array[String], peso: int, cursiva: bool = false) -> 
 
 
 func _construir_escenario_portal() -> void:
+	var vp_port: Vector2 = get_viewport_rect().size
+	var factor_cover: float = maxf(1.0, maxf(vp_port.x / 1280.0, vp_port.y / 720.0)) if vp_port.y > 1.0 else 1.0
 	_camara = Camera2D.new()
 	_camara.position = _cam_base
-	_camara.zoom = Vector2(1.06, 1.06)
+	_camara.zoom = Vector2(1.06, 1.06) * factor_cover
 	_camara.enabled = true
 	add_child(_camara)
 
@@ -401,7 +403,8 @@ func _reproducir_secuencia() -> void:
 	tw_cam1.set_trans(Tween.TRANS_SINE)
 	tw_cam1.set_ease(Tween.EASE_IN_OUT)
 	tw_cam1.tween_property(self, "_cam_base", Vector2(675.0, 355.0), 3.45)
-	tw_cam1.tween_property(_camara, "zoom", Vector2(1.03, 1.03), 3.45)
+	var fc_cam1: float = maxf(1.0, maxf(get_viewport_rect().size.x / 1280.0, get_viewport_rect().size.y / 720.0)) if get_viewport_rect().size.y > 1.0 else 1.0
+	tw_cam1.tween_property(_camara, "zoom", Vector2(1.03, 1.03) * fc_cam1, 3.45)
 
 	var tw_waddle: Tween = create_tween()
 	tw_waddle.set_loops(7)
@@ -473,7 +476,8 @@ func _reproducir_secuencia() -> void:
 	tw_salto.tween_property(_vestido, "position", CENTRO_PORTAL, 1.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw_salto.tween_property(_vestido, "rotation", TAU * 2.0, 1.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw_salto.tween_property(_vestido, "scale", Vector2(0.06, 0.06), 1.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw_salto.tween_property(_camara, "zoom", Vector2(1.24, 1.24), 1.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	var fc_salto: float = maxf(1.0, maxf(get_viewport_rect().size.x / 1280.0, get_viewport_rect().size.y / 720.0)) if get_viewport_rect().size.y > 1.0 else 1.0
+	tw_salto.tween_property(_camara, "zoom", Vector2(1.24, 1.24) * fc_salto, 1.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw_salto.tween_property(self, "_cam_base", CENTRO_PORTAL, 1.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw_salto.tween_property(_flash_portal, "color:a", 1.0, 0.85).set_delay(1.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tw_salto.finished

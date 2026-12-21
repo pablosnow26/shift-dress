@@ -4,7 +4,7 @@ extends RefCounted
 ## Estado persistente entre recargas de escena (sin necesidad de Autoload extra).
 ## Gestiona:
 ## - Toggle de desarrollador (F2) para movimiento libre vs. zig-zag puro.
-## - Opción A de respawn: al morir (0%), reapareces en el mismo nivel al 60% de integridad.
+## - Respawn en el mismo nivel: al llegar al 0%, reapareces al 60% de integridad.
 ## - Checkpoint de maniquí: si ya vestiste el maniquí antes de morir, al reaparecer
 ##   el maniquí sigue vestido y la puerta de salida permanece abierta para salir directo.
 

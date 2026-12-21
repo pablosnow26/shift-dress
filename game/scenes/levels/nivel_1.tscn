@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://dvlxpwumkm8m0" path="res://assets/textures/nivel_1_boutique/espejo.png" id="13_fnctx"]
 [ext_resource type="Texture2D" uid="uid://de2dr57rcuvxf" path="res://assets/textures/comun/limpieza.png" id="14_50uyw"]
 [ext_resource type="Texture2D" uid="uid://c3t235fpc5mgc" path="res://assets/textures/comun/maniqui.png" id="15_1t0n7"]
-[ext_resource type="PackedScene" uid="uid://uvkfwnsup5ys" path="res://scenes/player/vestido.tscn" id="15_2n6wq"]
+[ext_resource type="PackedScene" path="res://scenes/player/vestido.tscn" id="15_2n6wq"]
 [ext_resource type="Texture2D" uid="uid://bv2d0vvdsoluv" path="res://assets/textures/nivel_1_boutique/Espejo dorado ornamentado de tienda.png" id="16_3im4l"]
 [ext_resource type="Script" uid="uid://bxqggrj8qsi22" path="res://scripts/interactables/estacion_limpieza.gd" id="16_wd4tu"]
 [ext_resource type="Script" uid="uid://cjirfu02fdmdv" path="res://scripts/interactables/maniqui.gd" id="19_nuthj"]

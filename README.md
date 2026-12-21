@@ -10,12 +10,12 @@ Controlas a un vestido de alta costura sin cuerpo que se desplaza pivotando en z
 
 1. **Portada y Prólogo Cinematográfico:** Menú principal con selector de niveles, guía visual de controles, selector de estilos de banda sonora y prólogo narrativo animado.
 2. **Nivel 1 — La Boutique (`nivel_1.tscn`):** Escape del probador, tutorial orgánico, charcos de barro, puesto de limpieza, *Easter Egg* del espejo dorado y puerta francesa desbloqueable.
-3. **Cinemática de Transición (`cinematica_taller_modista.tscn`):** Introducción nocturna al taller de la Modista.
+3. **Cinemática de Transición (`cinematica_boutique_taller.tscn`):** Introducción nocturna al taller de la Modista.
 4. **Nivel 2 — El Taller de la Modista (`nivel_2.tscn`):** Generación procedural coherente (maniquí, lavadora con cinemática propia que restaura al 100%, puerta, jabones y charcos) e **IA Modista con Tijeras** (patrulla, cono de visión, persecución por *NavMesh* y recorte del vestido).
 5. **Cinemática del Montacargas (`cinematica_ascensor_mina.tscn`):** Descenso vertical 16-bit de 80 metros hacia las Cavernas de Tintes.
 6. **Nivel 3 — Galería de los Pinchos (`nivel_3.tscn`):** Bioma subterráneo procedural con pinchos, lava que provoca quemadura progresiva (solo extinguible en el barreño), frascos de manantial, *Easter Egg* de la geoda musical e **IA Segurata con Linterna y Táser** usando *NavigationServer2D*.
 7. **Cinemática del Santuario + Nivel 4 (`nivel_4.tscn`):** Acertijo de los **4 Cristales Elementales** con pergaminos de pistas, cámara cercana atmosférica con iluminación dinámica, **Cofre de Invisibilidad (20s)**, daño visual por cortes e **IA Gólem de Cristal Púrpura** con *Navigation Mesh (A\*)*.
-8. **Cinemática del Portal → Gran Gala 2D → Clímax 3D (`gala_final_3d.tscn`):** Viaje a través del portal de gemas hacia el teatro de la Gran Gala y exhibición final del vestido modelado en **3D** con planos cinematográficos y valoración global de la partida.
+8. **Cinemática del Portal → Gran Gala 2D → Clímax 3D (`cinematica_final_3d.tscn`):** Viaje a través del portal de gemas hacia el teatro de la Gran Gala y exhibición final del vestido modelado en **3D** con planos cinematográficos, cámara orbital 360° interactiva y valoración global de la partida (incluye además la escena ligera `scenes/cinematics/vestido_3d_preview.tscn` para inspeccionar el vestido 3D directamente en el editor).
 
 ---
 
