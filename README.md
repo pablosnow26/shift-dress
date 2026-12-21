@@ -1,16 +1,29 @@
-# SHIFT Dress — Game Jam "SHIFT" (UPM)
+# SHIFT Dress — Game Jam «SHIFT» (ETSI Sistemas Informáticos · UPM)
 
-Videojuego indie 2D cenital (*top-down*) desarrollado en **Godot 4.7** para Windows PC basado en el tema **"SHIFT"** (*Shift Dress*). Controlas a un vestido que se desplaza pivotando en zig-zag sobre sus extremos y debe llegar intacto a cada maniquí sorteando obstáculos, enemigos con IA y acertijos desde una boutique de centro comercial hasta las cavernas subterráneas de tintes minerales.
+Videojuego indie 2D cenital (*top-down*) con cierre cinematográfico en **3D**, desarrollado en **Godot 4.7** para Windows PC para la asignatura *Desarrollo de Videojuegos e Inteligencia Artificial* (tema **"SHIFT"** → *Shift Dress*).
+
+Controlas a un vestido de alta costura sin cuerpo que se desplaza pivotando en zig-zag sobre sus extremos superior e inferior. Tu objetivo: escapar de un probador olvidado, atravesar cuatro escenarios llenos de obstáculos, enemigos con **Inteligencia Artificial basada en Navigation Mesh (A\*)** y acertijos, y llegar lo más intacto posible a la **Gran Gala Final**.
 
 ---
 
-## Recorrido Actual del Juego (4 Niveles + Cinemática)
+## Recorrido Completo del Juego (v1.0)
 
-1. **Nivel 1 — La Boutique Tutorial (`nivel_1.tscn`):** Escape del probador, charcos de barro, carrito de limpieza, *Easter Egg* del espejo dorado y puerta francesa desbloqueable.
-2. **Nivel 2 — El Taller de la Modista (`nivel_2.tscn`):** Generación procedural coherente (maniquí, limpieza, puerta, jabones y charcos) y **IA Modista con Tijeras** (patrulla A↔B, cono de visión, persecución y secuencia cómica de 3 tijeretazos con musiquilla propia).
-3. **Cinemática de Transición (`cinematica_ascensor_mina.tscn`):** Descenso en montacargas minero 16-bit de 80 metros desde la trastienda del taller hasta las Cavernas de Tintes.
-4. **Nivel 3 — Galería de los Pinchos (`nivel_3.tscn`):** Bioma subterráneo procedural con pinchos/cristales amatista, charcos de lava burbujeante, barreño de lavado, frascos de agua mineral, portón minero y **IA Segurata con Linterna y Táser Eléctrico** (patrulla en circuito de 4 esquinas con barrido de linterna y ataque eléctrico telegrafiado).
-5. **Nivel 4 — Santuario del Gólem Guardián (`nivel_4.tscn`):** Acertijo de los **4 Cristales Elementales** mediante 3 pergaminos con pistas, **Cofre de Invisibilidad (10s)**, daño visual por cortes en el vestido (`jugador/cortes/`) y **IA Gólem de Cristal Púrpura**.
+1. **Portada y Prólogo Cinematográfico:** Menú principal con selector de niveles, guía visual de controles, selector de estilos de banda sonora y prólogo narrativo animado.
+2. **Nivel 1 — La Boutique (`nivel_1.tscn`):** Escape del probador, tutorial orgánico, charcos de barro, puesto de limpieza, *Easter Egg* del espejo dorado y puerta francesa desbloqueable.
+3. **Cinemática de Transición (`cinematica_taller_modista.tscn`):** Introducción nocturna al taller de la Modista.
+4. **Nivel 2 — El Taller de la Modista (`nivel_2.tscn`):** Generación procedural coherente (maniquí, lavadora con cinemática propia que restaura al 100%, puerta, jabones y charcos) e **IA Modista con Tijeras** (patrulla, cono de visión, persecución por *NavMesh* y recorte del vestido).
+5. **Cinemática del Montacargas (`cinematica_ascensor_mina.tscn`):** Descenso vertical 16-bit de 80 metros hacia las Cavernas de Tintes.
+6. **Nivel 3 — Galería de los Pinchos (`nivel_3.tscn`):** Bioma subterráneo procedural con pinchos, lava que provoca quemadura progresiva (solo extinguible en el barreño), frascos de manantial, *Easter Egg* de la geoda musical e **IA Segurata con Linterna y Táser** usando *NavigationServer2D*.
+7. **Cinemática del Santuario + Nivel 4 (`nivel_4.tscn`):** Acertijo de los **4 Cristales Elementales** con pergaminos de pistas, cámara cercana atmosférica con iluminación dinámica, **Cofre de Invisibilidad (20s)**, daño visual por cortes e **IA Gólem de Cristal Púrpura** con *Navigation Mesh (A\*)*.
+8. **Cinemática del Portal → Gran Gala 2D → Clímax 3D (`gala_final_3d.tscn`):** Viaje a través del portal de gemas hacia el teatro de la Gran Gala y exhibición final del vestido modelado en **3D** con planos cinematográficos y valoración global de la partida.
+
+---
+
+## Inteligencia Artificial y Sistemas Destacados
+
+- **Navigation Mesh (`NavigationRegion2D` + `NavigationAgent2D` + A\*):** Los enemigos calculan rutas dinámicas óptimas rodeando mobiliario, paredes y obstáculos generados proceduralmente en tiempo real, con estados de patrulla, sospecha, persecución y ataque telegrafiado.
+- **Generación Procedural Coherente:** Los niveles 2 y 3 generan semillas válidas verificando distancias mínimas, zonas despejadas y conectividad navegable antes de construir la malla de navegación.
+- **Sistema de Integridad y Puntuación:** Evaluación por nivel (estrellas y rango) basada en integridad final, número de intentos y secretos descubiertos.
 
 ---
 
@@ -21,40 +34,15 @@ shift-dress/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
-├── docs/
-│   ├── GDD_Inicial.md
-│   ├── Evaluacion_y_Hoja_de_Ruta.md
-│   ├── CHANGELOG_Nivel1.md
-│   └── SHIFT GameJam.pdf
-└── game/                                # Abrir game/project.godot en Godot 4.7
+├── docs/                                # Documentación de diseño (GDD, hoja de ruta, enunciado)
+└── game/                                # Proyecto de Godot 4.7 (abrir game/project.godot)
     ├── project.godot
     ├── assets/
-    │   ├── audio/sfx/                   # 20 efectos de sonido (.wav) libres de derechos
-    │   ├── shaders/                     # Contorno luminoso y destello de prenda
-    │   └── textures/
-    │       ├── comun/                   # Maniquí, limpieza, charco
-    │       ├── jugador/                 # Vestido base, animaciones/ (4x3) y cortes/
-    │       ├── cinematica_ascensor/     # Diorama vertical 16-bit y jaula de mina
-    │       ├── nivel_1_boutique/
-    │       ├── nivel_2_taller/          # Modista + mobiliario/ pastel
-    │       ├── nivel_3_caverna/         # Suelo, paredes, pinchos, segurata y mobiliario/ (lava, barreño, portón...)
-    │       └── nivel_4_santuario/       # Gólem, cristales, pergaminos, cofre y reja dorada
-    ├── scenes/
-    │   ├── levels/                      # nivel_1.tscn .. nivel_4.tscn
-    │   ├── cinematics/                  # cinematica_ascensor_mina.tscn
-    │   ├── enemies/                     # enemigo_tijeras.tscn, enemigo_taser.tscn
-    │   ├── player/                      # vestido.tscn
-    │   ├── interactables/               # charco, jabon, frasco_manantial, pinchos_caverna, puertas...
-    │   └── ui/                          # burbuja_interaccion.tscn
-    └── scripts/
-        ├── audio/                       # gestor_sfx.gd
-        ├── camera/                      # camara_habitaciones.gd
-        ├── cinematics/                  # cinematica_ascensor_mina.gd
-        ├── enemies/                     # enemigo_tijeras.gd, enemigo_taser.gd, enemigo_guardian.gd
-        ├── interactables/               # charco, lava, pinchos, jabon, manantial, cofre, pista, puzzle_cristales...
-        ├── levels/                      # nivel_1..3.gd, estado_partida.gd, generador_procedural*.gd
-        ├── player/                      # vestido.gd, indicador_pivote.gd
-        └── ui/                          # hud.gd, burbuja_interaccion.gd, pergamino_ui.gd
+    │   ├── audio/                       # Música y efectos de sonido (.wav)
+    │   ├── shaders/                     # Contorno luminoso y destellos de tela
+    │   └── textures/                    # Sprites de jugador, enemigos, niveles y cinemáticas
+    ├── scenes/                          # Escenas de menú, niveles, enemigos, cinemáticas y 3D
+    └── scripts/                         # Lógica de juego, IA NavMesh, generación procedural y audio
 ```
 
 ---
@@ -63,11 +51,12 @@ shift-dress/
 
 1. Clona o actualiza el repositorio (`git pull`).
 2. Abre **Godot 4.7** → **Importar** → selecciona `shift-dress/game/project.godot`.
-3. Pulsa **F5** para empezar desde el Nivel 1 (o **F6** dentro de cualquier escena individual para probarla directamente).
+3. Pulsa **F5** para iniciar el juego completo desde el menú principal (o **F6** dentro de una escena concreta para probarla directamente).
 
 ### Controles
-- **Arriba (`W` / `↑`) + Izquierda/Derecha (`A`/`D` o `←`/`→`):** Girar sobre el pivote superior.
-- **Abajo (`S` / `↓`) + Izquierda/Derecha (`A`/`D` o `←`/`→`):** Girar sobre el pivote inferior (desplazamiento en zig-zag).
-- **`E`:** Interactuar (limpieza, barreño, maniquí, puertas, espejos, pergaminos, cristales y cofre).
+- **Arriba (`W` / `↑`) + Izquierda/Derecha (`A`/`D` o `←`/`→`):** Rotar sobre el pivote superior.
+- **Abajo (`S` / `↓`) + Izquierda/Derecha (`A`/`D` o `←`/`→`):** Rotar sobre el pivote inferior (desplazamiento en zig-zag).
+- **`E`:** Interactuar (limpieza, lavadora, barreño, maniquí, puertas, espejos, geoda, pergaminos, cristales y cofre).
+- **`V` / `Tab` *(Nivel 4)*:** Vista panorámica temporal del santuario (bloquea el movimiento mientras observas el mapa).
 - **`R`:** Reiniciar el nivel actual.
-- **`F2` *(modo desarrollo)*:** Alternar entre movimiento Zig-Zag puro y movimiento libre clásico para pruebas rápidas.
+- **`F2` *(modo desarrollo)*:** Alternar entre zig-zag puro y movimiento libre clásico para pruebas rápidas.

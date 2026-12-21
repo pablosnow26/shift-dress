@@ -32,6 +32,9 @@ enum Estado {
 @export var angulo_vision_grados: float = 60.0
 @export var radio_percepcion_cercana: float = 48.0
 @export var tiempo_memoria_persecucion: float = 2.6
+@export var tiempo_max_investigacion: float = 6.5
+@export var tiempo_atasco_investigacion: float = 1.1
+@export var radio_llegada_investigacion: float = 44.0
 
 @export_group("Ataque Táser Eléctrico")
 @export var distancia_taser: float = 132.0
@@ -73,6 +76,9 @@ var _tiempo_anim: float = 0.0
 var _en_descarga: bool = false
 var _puntos_investigacion: Array[Vector2] = []
 var _pausa_investigacion: float = 0.0
+var _tiempo_investigacion: float = 0.0
+var _tiempo_sin_progreso_inv: float = 0.0
+var _mejor_dist_inv: float = INF
 var _objetivo_debug: Vector2 = Vector2.ZERO
 var _ruta_nav_debug: PackedVector2Array = PackedVector2Array()
 
@@ -536,17 +542,34 @@ func alertar_por_evento(pos_evento: Vector2, radio_oido: float = 420.0) -> void:
 func _iniciar_investigacion(centro: Vector2, texto_hud: String = "💎 Gólem: Investigando...") -> void:
 	estado_actual = Estado.INVESTIGANDO
 	_pausa_investigacion = 0.0
+	_tiempo_investigacion = 0.0
+	_tiempo_sin_progreso_inv = 0.0
+	_mejor_dist_inv = INF
 	_puntos_investigacion.clear()
-	_puntos_investigacion.append(_ajustar_a_navmesh(centro))
+
+	var centro_nav: Vector2 = _ajustar_a_navmesh(centro)
+	_puntos_investigacion.append(centro_nav)
 	for ang_deg in [-60.0, 60.0]:
 		var dir_flanco: Vector2 = _direccion_mirada.rotated(deg_to_rad(ang_deg))
-		_puntos_investigacion.append(_ajustar_a_navmesh(centro + dir_flanco * 95.0))
+		var flanco_nav: Vector2 = _ajustar_a_navmesh(centro_nav + dir_flanco * 95.0)
+		if flanco_nav.distance_to(centro_nav) >= 28.0 and _hay_linea_entre(centro_nav, flanco_nav):
+			_puntos_investigacion.append(flanco_nav)
 	_actualizar_cartel_npc("?", Color(0.66, 0.28, 0.90, 0.96), true)
 	_notificar_alerta_hud(1, texto_hud)
 
 
+func _avanzar_punto_investigacion(pausa: float) -> void:
+	if not _puntos_investigacion.is_empty():
+		_puntos_investigacion.remove_at(0)
+	_pausa_investigacion = pausa
+	_tiempo_sin_progreso_inv = 0.0
+	_mejor_dist_inv = INF
+	velocity = Vector2.ZERO
+
+
 func _procesar_investigacion(delta: float) -> void:
-	if _puntos_investigacion.is_empty():
+	_tiempo_investigacion += delta
+	if _tiempo_investigacion >= tiempo_max_investigacion or _puntos_investigacion.is_empty():
 		_cambiar_a_regreso()
 		return
 	if _pausa_investigacion > 0.0:
@@ -554,12 +577,27 @@ func _procesar_investigacion(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_direccion_mirada = _direccion_mirada.rotated(sin(_tiempo_anim * 4.8) * delta * 2.8).normalized()
 		return
+
 	var objetivo: Vector2 = _puntos_investigacion[0]
-	if global_position.distance_to(objetivo) <= 24.0:
-		_puntos_investigacion.remove_at(0)
-		_pausa_investigacion = 0.80
-		velocity = Vector2.ZERO
+	var dist_obj: float = global_position.distance_to(objetivo)
+	var nav_terminado: bool = (
+		nav_agent != null
+		and nav_agent.target_position.distance_to(objetivo) <= 20.0
+		and nav_agent.is_navigation_finished()
+	)
+	if dist_obj <= radio_llegada_investigacion or (nav_terminado and dist_obj <= radio_llegada_investigacion + 16.0):
+		_avanzar_punto_investigacion(0.80)
 		return
+
+	if dist_obj < _mejor_dist_inv - 4.0:
+		_mejor_dist_inv = dist_obj
+		_tiempo_sin_progreso_inv = 0.0
+	else:
+		_tiempo_sin_progreso_inv += delta
+		if _tiempo_sin_progreso_inv >= tiempo_atasco_investigacion:
+			_avanzar_punto_investigacion(0.45)
+			return
+
 	_mover_hacia(objetivo, velocidad_regreso * 1.10, delta)
 
 
@@ -628,14 +666,18 @@ func _mover_hacia(destino: Vector2, velocidad: float, delta: float) -> void:
 	move_and_slide()
 
 
-func _tiene_linea_directa(destino: Vector2) -> bool:
+func _hay_linea_entre(desde: Vector2, hasta: Vector2) -> bool:
 	var espacio: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	var q := PhysicsRayQueryParameters2D.create(global_position, destino, 1)
+	var q := PhysicsRayQueryParameters2D.create(desde, hasta, 1)
 	var excluidos: Array[RID] = [get_rid()]
 	if vestido != null and is_instance_valid(vestido):
 		excluidos.append(vestido.get_rid())
 	q.exclude = excluidos
 	return espacio.intersect_ray(q).is_empty()
+
+
+func _tiene_linea_directa(destino: Vector2) -> bool:
+	return _hay_linea_entre(global_position, destino)
 
 
 func _tiene_pasillo_despejado(destino: Vector2) -> bool:
